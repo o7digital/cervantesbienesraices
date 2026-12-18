@@ -8,6 +8,7 @@ import {
 } from "@/lib/studio/model";
 import "./studio.css";
 import CrmModules, { CrmConnectionsPanel } from "./CrmModules";
+import OliviaWorkspace, { OliviaConnection } from "./OliviaWorkspace";
 
 async function api(path: string, body?: unknown) {
   const response = await fetch(
@@ -781,28 +782,6 @@ function Properties() {
     </section>
   );
 }
-function Connection({
-  name,
-  description,
-  url,
-}: {
-  name: string;
-  description: string;
-  url?: string;
-}) {
-  return (
-    <article className="connection">
-      <h3>{name}</h3>
-      <span className="tag muted">Conexión pendiente de validar</span>
-      <p>{description}</p>
-      {url && (
-        <a className="button" href={url} target="_blank" rel="noreferrer">
-          Abrir servicio existente ↗
-        </a>
-      )}
-    </article>
-  );
-}
 export default function Studio({
   initialName,
   configured,
@@ -820,6 +799,7 @@ export default function Studio({
     if (target === "crm") setModule(3);
     if (target === "mailing") setModule(6);
     if (target === "buffer") setModule(7);
+    if (target === "olivia") setModule(4);
   }, []);
   if (!initialName) return <Auth configured={configured} />;
   return (
@@ -906,22 +886,7 @@ export default function Studio({
                 superAdmin={superAdmin}
               />
             ) : module === 4 ? (
-              <article className="connection">
-                <h3>Olivia IA · Cervantes</h3>
-                <p>
-                  El widget utiliza el cliente existente cervantesbienesraices.
-                  Accede a la bandeja de entrada y a los ajustes de IA con tu
-                  cuenta autorizada.
-                </p>
-                <a
-                  className="button"
-                  href="https://olivia-ai.o7digital.com/inbox?client=cervantesbienesraices"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Inbox Olivia / Admin IA ↗
-                </a>
-              </article>
+              <OliviaWorkspace />
             ) : (
               <div className="connection-grid">
                 <article className="connection">
@@ -940,10 +905,7 @@ export default function Studio({
                   )}
                 </article>
                 <CrmConnectionsPanel />
-                <Connection
-                  name="Olivia"
-                  description="Integración administrativa pendiente de autorización."
-                />
+                <OliviaConnection onOpen={() => setModule(4)} />
               </div>
             )}
           </>
