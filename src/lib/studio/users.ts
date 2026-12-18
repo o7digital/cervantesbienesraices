@@ -267,7 +267,8 @@ export async function manageUsers(context: APIContext, input: any) {
     };
   }
   if (input?.action === "approve" || input?.action === "reject") {
-    if (typeof input.id !== "string" || !validId.test(input.id))
+    // This collection predates UUID-only requests and has a string primary key.
+    if (typeof input.id !== "string" || !/^[a-zA-Z0-9_-]{1,255}$/.test(input.id))
       throw new StudioError(400, "Solicitud no válida.");
     const request = (await cms(
       `${requests}/${input.id}?fields=id,name,email,status`,
