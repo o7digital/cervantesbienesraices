@@ -8,5 +8,5 @@ const seo = getSeo("/fr/services");
 
 <AstroLayout {...seo}>
   <Page cmsContent={Astro.locals.cms} />
-  <SiteChrome client:load />
+  {!Astro.locals.cms?.editing && <SiteChrome client:load />}
 </AstroLayout>

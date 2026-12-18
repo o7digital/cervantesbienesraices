@@ -30,6 +30,14 @@ const absoluteImage = image.startsWith("http")
     <title>{title}</title>
     {editing && <meta name="robots" content="noindex,nofollow" />}
     {editing && <meta name="cervantes-preview" content="true" />}
+    {editing && <style is:inline>
+      .wow,.fadeInUp,.fadeInLeft,.fadeInRight{visibility:visible!important;opacity:1!important;transform:none!important;animation:none!important}
+      .hero-slider-one .item{animation:none!important}
+      .hero-slider-one .item:first-child{opacity:1!important}
+      .hero-slider-one .item:not(:first-child){opacity:0!important;pointer-events:none!important}
+      [data-cms-key]{outline:2px dashed #2684d8;outline-offset:3px;cursor:pointer}
+      [data-cms-kind=seo]{outline-color:#dc3545}
+    </style>}
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {
@@ -57,6 +65,7 @@ const absoluteImage = image.startsWith("http")
   <body>
     <slot />
     {!editing && <a href="/admin" class="studio-request-link">Request Access Full Admin</a>}
+    {!editing && <Fragment>
     <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=AW-17929897758"></script>
     <script is:inline>
       window.dataLayer = window.dataLayer || [];
@@ -65,6 +74,7 @@ const absoluteImage = image.startsWith("http")
       gtag('config', 'G-HTBQZGNTJ7');
       gtag('config', 'AW-17929897758');
     </script>
+    </Fragment>}
   </body>
 </html>
 

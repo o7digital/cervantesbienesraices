@@ -18,5 +18,5 @@ const posts = await getBlogPosts(18);
   ) : (
     <Fragment />
   )}
-  <SiteChrome client:load />
+  {!Astro.locals.cms?.editing && <SiteChrome client:load />}
 </AstroLayout>
