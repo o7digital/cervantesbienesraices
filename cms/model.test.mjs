@@ -48,3 +48,15 @@ test("newsletter output escapes user content and excludes unsafe links", () => {
   assert.ok(!html.includes("<script>"));
   assert.ok(!html.includes("javascript:alert"));
 });
+
+test("rich newsletter keeps formatting and discards executable content", async () => {
+  const { sanitizeNewsletterHtml } =
+    await import("../src/lib/studio/marketing.ts");
+  const sanitized = sanitizeNewsletterHtml(
+    '<p onclick="alert(1)"><strong>Inversión</strong><script>alert(1)</script><a href="javascript:alert(2)">Bad</a><a href="https://example.com/">Link</a></p>',
+  );
+  assert.equal(
+    sanitized,
+    '<p><strong>Inversión</strong>Bad<a href="https://example.com/">Link</a></p>',
+  );
+});

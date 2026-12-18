@@ -1,4 +1,5 @@
 // Campaign/document structure adapted from Suites Mine campaignWorkspace and mail/page.tsx.
+import { parseFragment, type DefaultTreeAdapterMap } from "parse5";
 export const months = [
   "Enero",
   "Febrero",
@@ -28,10 +29,12 @@ export type EventDraft = {
 export type Campaign = {
   id: string;
   month: string;
+  sendWindow?: string;
   subject: string;
   preheader: string;
   headline: string;
   body: string;
+  bodyHtml?: string;
   cta: string;
   ctaUrl: string;
   heroImage: string;
@@ -102,6 +105,54 @@ export function escapeHtml(value: string) {
       ]!,
   );
 }
+const richTags = new Set([
+  "p",
+  "br",
+  "h2",
+  "h3",
+  "strong",
+  "b",
+  "em",
+  "i",
+  "u",
+  "s",
+  "ul",
+  "ol",
+  "li",
+  "blockquote",
+  "a",
+]);
+export function sanitizeNewsletterHtml(raw: string) {
+  function render(node: DefaultTreeAdapterMap["childNode"]): string {
+    if (node.nodeName === "#text" && "value" in node)
+      return escapeHtml(node.value);
+    if (!("tagName" in node) || !("childNodes" in node)) return "";
+    const tag = node.tagName;
+    if (
+      ["script", "style", "iframe", "object", "embed", "svg", "math"].includes(
+        tag,
+      )
+    )
+      return "";
+    const children = node.childNodes.map(render).join("");
+    if (!richTags.has(tag)) return children;
+    if (tag === "br") return "<br>";
+    if (tag === "a") {
+      const href = address(
+        node.attrs.find((attr) => attr.name === "href")?.value || "",
+      );
+      return href ? `<a href="${href}">${children}</a>` : children;
+    }
+    return `<${tag}>${children}</${tag}>`;
+  }
+  return parseFragment(raw).childNodes.map(render).join("");
+}
+export function newsletterParagraphs(body: string) {
+  return escapeHtml(body)
+    .split(/\n\n+/)
+    .map((paragraph) => `<p>${paragraph.replace(/\n/g, "<br>")}</p>`)
+    .join("");
+}
 const address = (url: string) => {
   try {
     return new URL(url).protocol === "https:" ? escapeHtml(url) : "";
@@ -113,13 +164,9 @@ export function newsletterHtml(campaign: Campaign) {
   const e = escapeHtml,
     hero = address(campaign.heroImage),
     cta = address(campaign.ctaUrl),
-    content = e(campaign.body)
-      .split(/\n\n+/)
-      .map(
-        (p) =>
-          `<p style="font-size:16px;line-height:1.65;color:#394c45">${p.replace(/\n/g, "<br>")}</p>`,
-      )
-      .join("");
+    content = campaign.bodyHtml
+      ? sanitizeNewsletterHtml(campaign.bodyHtml)
+      : newsletterParagraphs(campaign.body);
   const events = campaign.events
     .map(
       (event) =>

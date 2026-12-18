@@ -7,7 +7,7 @@ import {
   type Revision,
 } from "@/lib/studio/model";
 import "./studio.css";
-import CrmModules from "./CrmModules";
+import CrmModules, { CrmConnectionsPanel } from "./CrmModules";
 
 async function api(path: string, body?: unknown) {
   const response = await fetch(
@@ -33,7 +33,7 @@ const moduleLabels = [
   "Resumen",
   "Full Admin · Editar sitio",
   "Propiedades",
-  "Prospectos · CRM",
+  "CRM · Prospectos y oportunidades",
   "Olivia IA",
   "Mapa mental · Temas",
   "Mailing",
@@ -763,6 +763,11 @@ function Properties() {
               >
                 Añadir a campaña →
               </a>
+              <a
+                href={`/admin?module=crm&property=${encodeURIComponent(property.public_id)}`}
+              >
+                Registrar prospecto CRM →
+              </a>
             </div>
           </article>
         ))}
@@ -811,8 +816,10 @@ export default function Studio({
 }) {
   const [module, setModule] = useState(1);
   useEffect(() => {
-    if (new URLSearchParams(location.search).get("module") === "mailing")
-      setModule(6);
+    const target = new URLSearchParams(location.search).get("module");
+    if (target === "crm") setModule(3);
+    if (target === "mailing") setModule(6);
+    if (target === "buffer") setModule(7);
   }, []);
   if (!initialName) return <Auth configured={configured} />;
   return (
@@ -893,7 +900,11 @@ export default function Studio({
               <h1>{moduleLabels[module]}</h1>
             </div>
             {[3, 5, 6, 7, 8].includes(module) ? (
-              <CrmModules key={module} module={module} />
+              <CrmModules
+                key={module}
+                module={module}
+                superAdmin={superAdmin}
+              />
             ) : module === 4 ? (
               <article className="connection">
                 <h3>Olivia IA · Cervantes</h3>
@@ -928,17 +939,10 @@ export default function Studio({
                     </a>
                   )}
                 </article>
-                <Connection
-                  name="PulseCRM"
-                  description="Identificador de tenant y permisos pendientes de validación."
-                />
+                <CrmConnectionsPanel />
                 <Connection
                   name="Olivia"
                   description="Integración administrativa pendiente de autorización."
-                />
-                <Connection
-                  name="Buffer / Mailing"
-                  description="Proveedor no conectado."
                 />
               </div>
             )}

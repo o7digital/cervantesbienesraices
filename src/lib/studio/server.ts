@@ -80,6 +80,7 @@ type Session = {
   name: string;
   id: string;
   superAdmin: boolean;
+  role: string;
 };
 // Tokens originate from Directus' authenticated HTTPS login and are kept in an encrypted cookie.
 function tokenIdentity(token: string): {
@@ -98,7 +99,12 @@ function authorizeIdentity(
   // Only the explicitly provisioned owner may use a Directus administrator account in Full Admin.
   if (identity.admin_access && userId === env("STUDIO_OWNER_USER_ID"))
     return true;
-  if (!identity.admin_access && identity.role === env("STUDIO_EDITOR_ROLE"))
+  if (
+    !identity.admin_access &&
+    [env("STUDIO_EDITOR_ROLE"), env("STUDIO_CRM_EDITOR_ROLE")]
+      .filter(Boolean)
+      .includes(identity.role)
+  )
     return false;
   throw new StudioError(403, "Solicita acceso Full Admin.");
 }
@@ -146,7 +152,11 @@ export async function requireSession(context: APIContext): Promise<Session> {
   const identity = tokenIdentity(session.access);
   if (user.id !== session.id)
     throw new StudioError(403, "Solicita acceso Full Admin.");
-  return { ...session, superAdmin: authorizeIdentity(identity, user.id) };
+  return {
+    ...session,
+    role: identity.role,
+    superAdmin: authorizeIdentity(identity, user.id),
+  };
 }
 export async function login(context: APIContext, body: any) {
   if (!configured())
@@ -170,6 +180,7 @@ export async function login(context: APIContext, body: any) {
     expires: Date.now() + auth.expires,
     name: body.email,
     id: user.id,
+    role: identity.role,
     superAdmin: authorizeIdentity(identity, user.id),
   };
   context.cookies.set(cookieName, sealPrivate(session), {
