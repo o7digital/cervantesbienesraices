@@ -81,6 +81,7 @@ type Session = {
   id: string;
   superAdmin: boolean;
   role: string;
+  accessEpoch?: string;
 };
 // Tokens originate from Directus' authenticated HTTPS login and are kept in an encrypted cookie.
 function tokenIdentity(token: string): {
@@ -107,6 +108,50 @@ function authorizeIdentity(
   )
     return false;
   throw new StudioError(403, "Solicita acceso Full Admin.");
+}
+export const accessCollection = "/items/cervantes_user_access";
+export type UserAccess = {
+  id: string;
+  role: string;
+  status: string;
+  epoch: string;
+};
+export async function userAccess(
+  id: string,
+  access = env("STUDIO_READ_TOKEN"),
+): Promise<UserAccess | undefined> {
+  const rows = await cms(
+    `${accessCollection}?${new URLSearchParams({ "filter[id][_eq]": id, fields: "id,role,status,epoch", limit: "1" })}`,
+    access,
+  );
+  return rows[0];
+}
+async function activeIdentity(
+  token: string,
+  userId: string,
+  identity: ReturnType<typeof tokenIdentity>,
+) {
+  const superAdmin = authorizeIdentity(identity, userId);
+  if (superAdmin) {
+    const user = await cms("/users/me?fields=id,role,status", token);
+    if (user.status !== "active" || user.role !== identity.role)
+      throw new StudioError(403, "Tu acceso cambió. Inicia sesión de nuevo.");
+    return { superAdmin, accessEpoch: undefined };
+  }
+  // API-only Directus users cannot read their role or status. A server-side
+  // entitlement record also invalidates sessions issued before access changes.
+  const record = await userAccess(userId);
+  if (
+    !record ||
+    record.status !== "active" ||
+    record.role !== identity.role ||
+    !record.epoch
+  )
+    throw new StudioError(
+      403,
+      "Tu acceso Full Admin está desactivado o pendiente de autorización.",
+    );
+  return { superAdmin, accessEpoch: record.epoch };
 }
 function key() {
   if (!configured())
@@ -152,10 +197,13 @@ export async function requireSession(context: APIContext): Promise<Session> {
   const identity = tokenIdentity(session.access);
   if (user.id !== session.id)
     throw new StudioError(403, "Solicita acceso Full Admin.");
+  const active = await activeIdentity(session.access, user.id, identity);
+  if (!active.superAdmin && active.accessEpoch !== session.accessEpoch)
+    throw new StudioError(401, "Tu acceso cambió. Inicia sesión de nuevo.");
   return {
     ...session,
     role: identity.role,
-    superAdmin: authorizeIdentity(identity, user.id),
+    superAdmin: active.superAdmin,
   };
 }
 export async function login(context: APIContext, body: any) {
@@ -175,13 +223,14 @@ export async function login(context: APIContext, body: any) {
   });
   const user = await cms("/users/me?fields=id", auth.access_token);
   const identity = tokenIdentity(auth.access_token);
+  const active = await activeIdentity(auth.access_token, user.id, identity);
   const session = {
     access: auth.access_token,
     expires: Date.now() + auth.expires,
     name: body.email,
     id: user.id,
     role: identity.role,
-    superAdmin: authorizeIdentity(identity, user.id),
+    ...active,
   };
   context.cookies.set(cookieName, sealPrivate(session), {
     path: "/",

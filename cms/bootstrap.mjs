@@ -106,6 +106,16 @@ await collection(
     date,
   ],
 );
+await collection(
+  "cervantes_user_access",
+  "Permisos de la aplicación y generación de sesión",
+  [
+    string("id", { is_primary_key: true, is_nullable: false }),
+    string("role", { is_nullable: false }),
+    string("status", { is_nullable: false }),
+    string("epoch", { is_nullable: false }),
+  ],
+);
 const policies = await api("/policies?limit=-1");
 const roles = await api("/roles?limit=-1");
 const permissions = await api("/permissions?limit=-1");
@@ -156,6 +166,7 @@ const reader = await ensureRole("Cervantes — Sitio publicado", [
     "read",
     ["id", "type", "filename_download", "filesize", "storage"],
   ],
+  ["cervantes_user_access", "read", ["id", "role", "status", "epoch"]],
 ]);
 const requests = await ensureRole("Cervantes — Solicitud de acceso", [
   ["cervantes_access_requests", "create", ["id", "name", "email", "status"]],
@@ -225,6 +236,23 @@ if (
     role: editor.id,
     status: "active",
   });
+}
+const crmRole = roles.find(
+  (role) => role.name === "Cervantes — Full Admin + CRM",
+);
+const managedRoles = [editor.id, crmRole?.id].filter(Boolean);
+const accounts = await api("/users?limit=-1&fields=id,email,role,status");
+const grants = await api("/items/cervantes_user_access?limit=-1&fields=id");
+for (const account of accounts.filter(
+  (user) => user.email && managedRoles.includes(user.role),
+)) {
+  if (!grants.some((grant) => grant.id === account.id))
+    await api("/items/cervantes_user_access", "POST", {
+      id: account.id,
+      role: account.role,
+      status: account.status === "active" ? "active" : "suspended",
+      epoch: randomUUID(),
+    });
 }
 console.log(
   JSON.stringify({

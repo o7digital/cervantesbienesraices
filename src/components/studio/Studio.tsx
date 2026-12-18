@@ -9,6 +9,7 @@ import {
 import "./studio.css";
 import CrmModules, { CrmConnectionsPanel } from "./CrmModules";
 import OliviaWorkspace, { OliviaConnection } from "./OliviaWorkspace";
+import UsersAdmin from "./UsersAdmin";
 
 async function api(path: string, body?: unknown) {
   const response = await fetch(
@@ -41,6 +42,7 @@ const moduleLabels = [
   "Redes sociales · Buffer",
   "Calendario · Eventos y posts",
   "Configuración",
+  "Usuarios y accesos",
 ];
 type Selected = {
   key: string;
@@ -801,7 +803,8 @@ export default function Studio({
     if (target === "buffer") setModule(7);
     if (target === "olivia") setModule(4);
     if (target === "mindmap") setModule(5);
-  }, []);
+    if (target === "users" && superAdmin) setModule(10);
+  }, [superAdmin]);
   if (!initialName) return <Auth configured={configured} />;
   return (
     <div className="studio-shell">
@@ -814,31 +817,24 @@ export default function Studio({
           />
         </a>
         <nav>
-          {moduleLabels.map((label, i) => (
-            <button
-              key={label}
-              className={module === i ? "selected" : ""}
-              onClick={() => setModule(i)}
-            >
-              {label}
-            </button>
-          ))}
+          {moduleLabels.map(
+            (label, i) =>
+              (i !== 10 || superAdmin) && (
+                <button
+                  key={label}
+                  className={module === i ? "selected" : ""}
+                  onClick={() => setModule(i)}
+                >
+                  {label}
+                </button>
+              ),
+          )}
         </nav>
         <footer>
           {superAdmin && (
             <span className="owner-badge">Superadministrador</span>
           )}
           <span>{initialName}</span>
-          {superAdmin && directusAdminUrl && (
-            <a
-              className="owner-directus-link"
-              href={directusAdminUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Administrar accesos ↗
-            </a>
-          )}
           <button
             onClick={async () => {
               await api("logout", {});
@@ -888,21 +884,18 @@ export default function Studio({
               />
             ) : module === 4 ? (
               <OliviaWorkspace />
+            ) : module === 10 && superAdmin ? (
+              <UsersAdmin />
             ) : (
               <div className="connection-grid">
                 <article className="connection">
                   <h3>Directus</h3>
                   <span className="approved">● CMS conectado</span>
                   <p>Acceso autorizado, revisiones y publicación.</p>
-                  {superAdmin && directusAdminUrl && (
-                    <a
-                      className="button"
-                      href={directusAdminUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Administrar usuarios y solicitudes ↗
-                    </a>
+                  {superAdmin && (
+                    <button onClick={() => setModule(10)}>
+                      Administrar usuarios y solicitudes
+                    </button>
                   )}
                 </article>
                 <CrmConnectionsPanel />
