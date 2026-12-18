@@ -10,6 +10,7 @@ import "./studio.css";
 import CrmModules, { CrmConnectionsPanel } from "./CrmModules";
 import OliviaWorkspace, { OliviaConnection } from "./OliviaWorkspace";
 import UsersAdmin from "./UsersAdmin";
+import { readAccessFile } from "@/lib/studio/accessFile";
 
 async function api(path: string, body?: unknown) {
   const response = await fetch(
@@ -68,16 +69,14 @@ function Auth({ configured }: { configured: boolean }) {
     [ready, setReady] = useState(false),
     [showPassword, setShowPassword] = useState(false),
     [message, setMessage] = useState("");
+  const accessFile = useRef<HTMLInputElement>(null);
   useEffect(() => setReady(true), []);
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!ready || busy || !configured) return;
+  async function complete(body: unknown, requesting: boolean) {
     setBusy(true);
     setMessage("");
-    const body = Object.fromEntries(new FormData(event.currentTarget));
     try {
-      await api(request ? "request" : "login", body);
-      if (request)
+      await api(requesting ? "request" : "login", body);
+      if (requesting)
         setMessage(
           "Solicitud registrada. El administrador revisará tu acceso.",
         );
@@ -86,6 +85,25 @@ function Auth({ configured }: { configured: boolean }) {
       setMessage((error as Error).message);
     } finally {
       setBusy(false);
+    }
+  }
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!ready || busy || !configured) return;
+    const body = Object.fromEntries(new FormData(event.currentTarget));
+    await complete(body, request);
+  }
+  async function loginFromFile(file?: File) {
+    if (!file || busy || !ready || !configured) return;
+    try {
+      if (file.size > 32768)
+        throw new Error("Selecciona un archivo de acceso de texto válido.");
+      const credentials = readAccessFile(await file.text());
+      await complete(credentials, false);
+    } catch (error) {
+      setMessage((error as Error).message);
+    } finally {
+      if (accessFile.current) accessFile.current.value = "";
     }
   }
   return (
@@ -163,6 +181,25 @@ function Auth({ configured }: { configured: boolean }) {
                   : "Iniciar sesión"}
           </button>
         </form>
+        {!request && (
+          <div className="auth-file-access">
+            <input
+              ref={accessFile}
+              hidden
+              type="file"
+              accept=".txt,text/plain"
+              aria-label="Archivo de acceso"
+              onChange={(event) => void loginFromFile(event.target.files?.[0])}
+            />
+            <button
+              type="button"
+              disabled={!ready || busy || !configured}
+              onClick={() => accessFile.current?.click()}
+            >
+              Iniciar sesión con archivo de acceso
+            </button>
+          </div>
+        )}
         {message && (
           <p role="status" className="message">
             {message}

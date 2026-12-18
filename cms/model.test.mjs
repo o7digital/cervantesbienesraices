@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { cleanValue, pagePath, validPage } from "../src/lib/studio/model.ts";
+import { readAccessFile } from "../src/lib/studio/accessFile.ts";
 import {
   mexicoToUtc,
   mexicoLocal,
@@ -27,6 +28,29 @@ test("only registered public page paths can be edited", () => {
   assert.equal(validPage("/en"), true);
   assert.equal(validPage("/admin"), false);
   assert.equal(validPage("/property/EB-123"), false);
+});
+test("access notes preserve passwords and support French and Spanish formats", () => {
+  const password = "Phrase:with#symbols";
+  const email = "contact@example.com";
+  assert.deepEqual(
+    readAccessFile(`Email : ${email}\nMot de passe : ${password}`),
+    { email, password },
+  );
+  assert.deepEqual(
+    readAccessFile(
+      `Adresse email — copier uniquement la ligne suivante :\r\n${email}\r\n\r\nMot de passe — copier uniquement la ligne suivante :\r\n${password}`,
+    ),
+    { email, password },
+  );
+  assert.deepEqual(
+    readAccessFile(
+      `Correo electrónico: ${email}\nContraseña inicial: ${password}`,
+    ),
+    { email, password },
+  );
+  assert.throws(() =>
+    readAccessFile(`Correo electrónico: ${email}\nSin clave`),
+  );
 });
 test("Mexico City calendar uses local time consistently in summer and winter", () => {
   for (const local of [

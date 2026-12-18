@@ -141,6 +141,9 @@ select:focus {
   width: auto;
   font-size: 13px;
 }
+.auth-file-access {
+  margin-bottom: 14px;
+}
 .link-button {
   border: 1px solid #b7d6c6;
   color: var(--green);
