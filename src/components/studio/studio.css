@@ -138,32 +138,19 @@ select:focus {
 .studio-brand {
   display: flex;
   align-items: center;
-  gap: 12px;
-  color: inherit;
+  justify-content: center;
   text-decoration: none;
-  line-height: 1.15;
 }
-.studio-brand strong {
-  font-family: Georgia, serif;
-  font-size: 23px;
+.studio-logo {
   display: block;
+  width: 138px;
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+  object-fit: contain;
 }
-.studio-brand small {
-  display: block;
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
-  margin-top: 5px;
-  font-size: 9px;
-}
-.brand-mark {
-  width: 42px;
-  height: 42px;
-  border: 1px solid currentColor;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-family: Georgia, serif;
-  font-size: 27px;
+.auth-panel .studio-logo {
+  width: 158px;
 }
 .studio-shell {
   display: grid;
@@ -214,6 +201,14 @@ select:focus {
   background: transparent;
   color: #e7efeb;
   border-color: #577068;
+}
+.owner-badge {
+  color: #c8f2d8;
+  font-weight: 700;
+}
+.sidebar footer .owner-directus-link {
+  color: #e5eeea;
+  text-decoration: underline;
 }
 .studio-main {
   min-width: 0;

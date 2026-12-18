@@ -47,3 +47,9 @@ Le test Firefox sur le déploiement confirme l'initialisation et la sélection d
 Test complémentaire sur la preview Vercel : ajout d'une URL vidéo de test en brouillon, confirmation que la page publique reste inchangée, publication sur la preview et restauration du contenu d'origine (HTTP 200). Le test de recette mobile a également identifié un titre trop large sur écran étroit ; le responsive du hero a été corrigé par une taille adaptative.
 
 Preview finale vérifiée : [Full Admin Cervantes](https://cervantesbienesraices-iujnwxc5r-olivier-steineur.vercel.app/admin). Le navigateur Firefox confirme le login interactif et la largeur du titre mobile (366 px, sans débordement). Toutes les routes de la recette retournent 200, et le brouillon sans session retourne 401. Le tenant transmis par Olivier est configuré ; le test `/api/studio/crm/status` dans une session Full Admin retourne `configured: true`. La recette des données PulseCRM reste liée à l'authentification du compte autorisé. Captures finales dans `docs/cervantes-preview/`.
+
+## Compte super-administrateur et identité visuelle
+
+Le compte nominatif `olivier.steineur@gmail.com` possède le rôle d'administrateur dans le Directus de développement. `STUDIO_OWNER_USER_ID` autorise uniquement cet identifiant administratif à entrer dans Full Admin. Les autres administrateurs Directus continuent à utiliser l'interface native ; les éditeurs ordinaires continuent à utiliser leur rôle dédié. Le contrôle de session et la liaison au tenant PulseCRM restent appliqués. Olivier dispose d'un lien « Administrar accesos » vers Directus depuis le Full Admin.
+
+Le logo de l'accueil public, `public/images/logo.png`, est utilisé dans l'écran de connexion et la navigation Full Admin ; le nom et le logo du projet Directus ont aussi été configurés. Le fichier image est identique à l'asset de la production publique. Les identifiants personnels ont été remis dans un fichier local protégé, en dehors du dépôt.

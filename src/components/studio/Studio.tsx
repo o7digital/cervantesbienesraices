@@ -85,11 +85,11 @@ function Auth({ configured }: { configured: boolean }) {
     <main className="auth-wrap">
       <div className="auth-panel">
         <div className="studio-brand">
-          <span className="brand-mark">C</span>
-          <div>
-            <strong>Cervantes</strong>
-            <small>Bienes Raíces</small>
-          </div>
+          <img
+            className="studio-logo"
+            src="/images/logo.png"
+            alt="Cervantes Bienes Raíces"
+          />
         </div>
         <h1>{request ? "Solicitar acceso" : "Acceso Full Admin"}</h1>
         <p>
@@ -801,9 +801,13 @@ function Connection({
 export default function Studio({
   initialName,
   configured,
+  superAdmin = false,
+  directusAdminUrl,
 }: {
   initialName: string;
   configured: boolean;
+  superAdmin?: boolean;
+  directusAdminUrl?: string;
 }) {
   const [module, setModule] = useState(1);
   useEffect(() => {
@@ -815,11 +819,11 @@ export default function Studio({
     <div className="studio-shell">
       <aside className="sidebar">
         <a href="/" className="studio-brand">
-          <span className="brand-mark">C</span>
-          <div>
-            <strong>Cervantes</strong>
-            <small>Bienes Raíces</small>
-          </div>
+          <img
+            className="studio-logo"
+            src="/images/logo.png"
+            alt="Cervantes Bienes Raíces"
+          />
         </a>
         <nav>
           {moduleLabels.map((label, i) => (
@@ -833,7 +837,20 @@ export default function Studio({
           ))}
         </nav>
         <footer>
+          {superAdmin && (
+            <span className="owner-badge">Superadministrador</span>
+          )}
           <span>{initialName}</span>
+          {superAdmin && directusAdminUrl && (
+            <a
+              className="owner-directus-link"
+              href={directusAdminUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Administrar accesos ↗
+            </a>
+          )}
           <button
             onClick={async () => {
               await api("logout", {});
@@ -900,6 +917,16 @@ export default function Studio({
                   <h3>Directus</h3>
                   <span className="approved">● CMS conectado</span>
                   <p>Acceso autorizado, revisiones y publicación.</p>
+                  {superAdmin && directusAdminUrl && (
+                    <a
+                      className="button"
+                      href={directusAdminUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Administrar usuarios y solicitudes ↗
+                    </a>
+                  )}
                 </article>
                 <Connection
                   name="PulseCRM"

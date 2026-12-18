@@ -74,7 +74,13 @@ export async function cms(
   }
   return response.status === 204 ? null : (await response.json()).data;
 }
-type Session = { access: string; expires: number; name: string; id: string };
+type Session = {
+  access: string;
+  expires: number;
+  name: string;
+  id: string;
+  superAdmin: boolean;
+};
 // Tokens originate from Directus' authenticated HTTPS login and are kept in an encrypted cookie.
 function tokenIdentity(token: string): {
   id: string;
@@ -82,6 +88,19 @@ function tokenIdentity(token: string): {
   admin_access: boolean;
 } {
   return JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString());
+}
+function authorizeIdentity(
+  identity: ReturnType<typeof tokenIdentity>,
+  userId: string,
+) {
+  if (identity.id !== userId)
+    throw new StudioError(403, "Solicita acceso Full Admin.");
+  // Only the explicitly provisioned owner may use a Directus administrator account in Full Admin.
+  if (identity.admin_access && userId === env("STUDIO_OWNER_USER_ID"))
+    return true;
+  if (!identity.admin_access && identity.role === env("STUDIO_EDITOR_ROLE"))
+    return false;
+  throw new StudioError(403, "Solicita acceso Full Admin.");
 }
 function key() {
   if (!configured())
@@ -125,13 +144,9 @@ export async function requireSession(context: APIContext): Promise<Session> {
   }
   const user = await cms("/users/me?fields=id", session.access);
   const identity = tokenIdentity(session.access);
-  if (
-    identity.role !== env("STUDIO_EDITOR_ROLE") ||
-    identity.admin_access ||
-    user.id !== session.id
-  )
+  if (user.id !== session.id)
     throw new StudioError(403, "Solicita acceso Full Admin.");
-  return session;
+  return { ...session, superAdmin: authorizeIdentity(identity, user.id) };
 }
 export async function login(context: APIContext, body: any) {
   if (!configured())
@@ -150,17 +165,12 @@ export async function login(context: APIContext, body: any) {
   });
   const user = await cms("/users/me?fields=id", auth.access_token);
   const identity = tokenIdentity(auth.access_token);
-  if (
-    identity.role !== env("STUDIO_EDITOR_ROLE") ||
-    identity.admin_access ||
-    user.id !== identity.id
-  )
-    throw new StudioError(403, "Solicita acceso Full Admin.");
   const session = {
     access: auth.access_token,
     expires: Date.now() + auth.expires,
     name: body.email,
     id: user.id,
+    superAdmin: authorizeIdentity(identity, user.id),
   };
   context.cookies.set(cookieName, sealPrivate(session), {
     path: "/",
@@ -169,7 +179,7 @@ export async function login(context: APIContext, body: any) {
     sameSite: "strict",
     maxAge: Math.floor(auth.expires / 1000),
   });
-  return { name: session.name };
+  return { name: session.name, superAdmin: session.superAdmin };
 }
 export function logout(context: APIContext) {
   context.cookies.delete(cookieName, { path: "/" });

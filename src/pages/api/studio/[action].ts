@@ -21,7 +21,8 @@ export const GET: APIRoute = async (context) => {
     const action = context.params.action;
     if (action === "status") return json({ configured: configured() });
     const session = await requireSession(context);
-    if (action === "session") return json({ name: session.name });
+    if (action === "session")
+      return json({ name: session.name, superAdmin: session.superAdmin });
     const page = context.url.searchParams.get("page");
     if (!validPage(page))
       throw new StudioError(400, "Selecciona una página válida.");
