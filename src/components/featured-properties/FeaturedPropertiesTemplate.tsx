@@ -1,5 +1,6 @@
 "use client";
 
+import { CmsText } from "@/components/studio/SiteContent";
 import Image from "next/image";
 import Link from "next/link";
 import propertyData from "@/data/home-data/PropertyData";
@@ -11,7 +12,7 @@ const FeaturedPropertiesTemplate = () => (
       <div className="position-relative">
         <div className="title-one text-center text-lg-start mb-45 xl-mb-30 lg-mb-20 wow fadeInUp">
           <h3>Destacadas <span>Propiedades <Image src={titleShape} alt="" className="lazy-img" /></span></h3>
-          <p className="fs-22 mt-xs">Explora las propiedades más recientes y destacadas en venta.</p>
+          <CmsText as="p" field="components.featured-properties.FeaturedPropertiesTemplate.p.1" kind="text" className="fs-22 mt-xs">Explora las propiedades más recientes y destacadas en venta.</CmsText>
         </div>
 
         <div className="row gx-xxl-5">

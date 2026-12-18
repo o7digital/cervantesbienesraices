@@ -1,4 +1,5 @@
 "use client"
+import { CmsText } from "@/components/studio/SiteContent";
 import Image from "next/image"
 import Link from "next/link";
 
@@ -17,17 +18,17 @@ const BLockFeatureFourDe = () => {
                         <h3>
                           Gutachten <span>fertig<Image src={titleShape} alt="" className="lazy-img" /></span> für Ihre Immobilie.
                         </h3>
-                        <p className="fs-24 color-dark">Erhalten Sie eine präzise Bewertung und treten Sie selbstbewusst am Markt auf.</p>
+                        <CmsText as="p" field="components.homes.home-eight-de.BLockFeatureFourDe.p.1" kind="text" className="fs-24 color-dark">Erhalten Sie eine präzise Bewertung und treten Sie selbstbewusst am Markt auf.</CmsText>
                      </div>
                      <form onSubmit={(e) => e.preventDefault()} className="me-xl-4">
                         <input type="email" placeholder="Ihre E-Mail-Adresse..." />
-                        <button>Mehr erfahren</button>
+                        <CmsText as="button" field="components.homes.home-eight-de.BLockFeatureFourDe.button.1" kind="text">Mehr erfahren</CmsText>
                      </form>
                      <div className="fs-16 mt-10 opacity-75">
                         *Für genaue Informationen bitte{" "}
-                        <Link href="/contact" className="fst-italic color-dark text-decoration-underline">
+                        <CmsText as={Link} field="components.homes.home-eight-de.BLockFeatureFourDe.Link.1" kind="text" linkField="components.homes.home-eight-de.BLockFeatureFourDe.href.1" href="/contact" className="fst-italic color-dark text-decoration-underline">
                           kontaktieren Sie uns.
-                        </Link>
+                        </CmsText>
                      </div>
                   </div>
                </div>
@@ -37,8 +38,8 @@ const BLockFeatureFourDe = () => {
                      <div className="img-bg" style={{ backgroundImage: `url(/assets/images/media/img_11.jpg)` }}></div>
                      <div className="card-one">
                         <div className="text text-center z-1">
-                           <h6>Ihr Gutachten ab:</h6>
-                           <h3>$2,900.00</h3>
+                           <CmsText as="h6" field="components.homes.home-eight-de.BLockFeatureFourDe.h6.1" kind="text">Ihr Gutachten ab:</CmsText>
+                           <CmsText as="h3" field="components.homes.home-eight-de.BLockFeatureFourDe.h3.1" kind="text">$2,900.00</CmsText>
                         </div>
                         <Image src={featureThumb} alt="" className="lazy-img w-100" />
                      </div>

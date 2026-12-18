@@ -1,3 +1,4 @@
+import { withCms } from "@/components/studio/SiteContent";
 import ListingSixEn from "@/components/inner-listing/listing-06-en";
 import Wrapper from "@/layouts/Wrapper";
 
@@ -13,4 +14,4 @@ const index = () => {
   );
 };
 
-export default index;
+export default withCms(index);

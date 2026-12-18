@@ -1,4 +1,5 @@
 "use client"
+import { CmsText, CmsMedia } from "@/components/studio/SiteContent";
 import { useState } from "react"
 import Image from "next/image"
 import { toast } from "react-toastify"
@@ -63,7 +64,7 @@ const MortgageCreditFr = () => {
                      <div className="title-one mb-60 lg-mb-40">
                         <div className="upper-title">PRÊT HYPOTHÉCAIRE</div>
                         <h3>Besoin d&apos;un <span>Prêt<Image src={titleShape} alt="" className="lazy-img" /></span> Hypothécaire ?</h3>
-                        <p className="fs-24 color-dark">Nous vous guiderons tout au long du processus. Laissez vos coordonnées et nous vous contacterons.</p>
+                        <CmsText as="p" field="components.homes.home-eight-fr.MortgageCreditFr.p.1" kind="text" className="fs-24 color-dark">Nous vous guiderons tout au long du processus. Laissez vos coordonnées et nous vous contacterons.</CmsText>
                      </div>
                      <form onSubmit={handleSubmit} className="me-xl-4">
                         <input 
@@ -107,7 +108,7 @@ const MortgageCreditFr = () => {
                <div className="col-lg-6 d-flex">
                   <div className="w-100 h-100 ms-lg-5 wow fadeInRight d-flex flex-column align-items-center justify-content-start pt-100 xl-pt-80">
                      <div style={{ maxWidth: '800px', width: '100%' }}>
-                        <Image
+                        <CmsMedia as={Image} field="components.homes.home-eight-fr.MortgageCreditFr.Image.1" kind="image" altField="components.homes.home-eight-fr.MortgageCreditFr.alt.1"
                            src="/assets/images/media/morgage_house.png"
                            alt="Crédit Hypothécaire"
                            width={800}
@@ -118,9 +119,9 @@ const MortgageCreditFr = () => {
                      
                      {/* Text below image */}
                      <div className="text-center mt-4">
-                        <h3 className="mb-3">Financement</h3>
-                        <h4 className="color-dark mb-2">Pour votre prochaine maison</h4>
-                        <p className="fs-18 opacity-75">Taux compétitifs et conseils personnalisés</p>
+                        <CmsText as="h3" field="components.homes.home-eight-fr.MortgageCreditFr.h3.1" kind="text" className="mb-3">Financement</CmsText>
+                        <CmsText as="h4" field="components.homes.home-eight-fr.MortgageCreditFr.h4.1" kind="text" className="color-dark mb-2">Pour votre prochaine maison</CmsText>
+                        <CmsText as="p" field="components.homes.home-eight-fr.MortgageCreditFr.p.2" kind="text" className="fs-18 opacity-75">Taux compétitifs et conseils personnalisés</CmsText>
                      </div>
                   </div>
                </div>

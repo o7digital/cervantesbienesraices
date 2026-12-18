@@ -1,4 +1,6 @@
 import { defineMiddleware } from "astro:middleware";
+import { getPageContent, errorResponse } from "@/lib/studio/server";
+import { pagePath, validPage } from "@/lib/studio/model";
 
 const NOINDEX_PREFIXES = [
   "/home-two",
@@ -73,7 +75,15 @@ function shouldNoIndex(pathname: string) {
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname } = context.url;
+  if (validPage(pagePath(pathname))) {
+    try { context.locals.cms = await getPageContent(context); }
+    catch (error) { return errorResponse(error); }
+  }
   const response = await next();
+  if (context.locals.cms?.editing || pathname.startsWith("/admin") || pathname.startsWith("/api/studio")) {
+    response.headers.set("Cache-Control", "private, no-store");
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
 
   if (shouldNoIndex(pathname)) {
     response.headers.set("X-Robots-Tag", "noindex, nofollow");

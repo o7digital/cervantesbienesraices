@@ -1,4 +1,5 @@
 "use client"
+import { CmsText } from "@/components/studio/SiteContent";
 import React, { useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
@@ -61,7 +62,7 @@ const BLockFeatureFour = () => {
                      <div className="title-one mb-60 lg-mb-40">
                         <div className="upper-title">AVALÚOS</div>
                         <h3>Avalúos <span>realizados<Image src={titleShape} alt="" className="lazy-img" /></span> de su propiedad.</h3>
-                        <p className="fs-24 color-dark">Evalúa tu propiedad y accede al mercado inmobiliario con seguridad y visión.</p>
+                        <CmsText as="p" field="components.homes.home-one.BLockFeatureFour.p.1" kind="text" className="fs-24 color-dark">Evalúa tu propiedad y accede al mercado inmobiliario con seguridad y visión.</CmsText>
                      </div>
                      <form onSubmit={handleSubmit} className="me-xl-4">
                         <input
@@ -113,7 +114,7 @@ const BLockFeatureFour = () => {
                            {isSubmitting ? "Enviando..." : "Solicitar avalúo"}
                         </button>
                      </form>
-                     <div className="fs-16 mt-10 opacity-75">*Para información precisa por favor <Link href="/contact" className="fst-italic color-dark text-decoration-underline">contáctanos.</Link></div>
+                     <div className="fs-16 mt-10 opacity-75">*Para información precisa por favor <CmsText as={Link} field="components.homes.home-one.BLockFeatureFour.Link.1" kind="text" linkField="components.homes.home-one.BLockFeatureFour.href.1" href="/contact" className="fst-italic color-dark text-decoration-underline">contáctanos.</CmsText></div>
                   </div>
                </div>
 
@@ -122,8 +123,8 @@ const BLockFeatureFour = () => {
                      <div className="img-bg" style={{ backgroundImage: `url(/assets/images/media/img_11.jpg)` }}></div>
                      <div className="card-one">
                         <div className="text text-center z-1">
-                           <h6>Su Avalúo desde:</h6>
-                           <h3>$2900.00</h3>
+                           <CmsText as="h6" field="components.homes.home-one.BLockFeatureFour.h6.1" kind="text">Su Avalúo desde:</CmsText>
+                           <CmsText as="h3" field="components.homes.home-one.BLockFeatureFour.h3.1" kind="text">$2900.00</CmsText>
                         </div>
                         <Image src={featureThumb} alt="Avalúo de propiedad" className="lazy-img w-100" />
                      </div>

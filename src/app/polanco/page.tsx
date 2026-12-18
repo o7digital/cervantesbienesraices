@@ -1,3 +1,4 @@
+import { withCms } from "@/components/studio/SiteContent";
 import LocalityPage from "@/components/localities/LocalityPage"
 import Wrapper from "@/layouts/Wrapper"
 import { Metadata } from 'next'
@@ -82,4 +83,4 @@ Polanco es ideal para familias que buscan seguridad, calidad educativa (con los 
   )
 }
 
-export default PolancoPage
+export default withCms(PolancoPage)

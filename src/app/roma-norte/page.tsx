@@ -1,3 +1,4 @@
+import { withCms } from "@/components/studio/SiteContent";
 import LocalityPage from "@/components/localities/LocalityPage"
 import Wrapper from "@/layouts/Wrapper"
 import { Metadata } from 'next'
@@ -83,4 +84,4 @@ Roma Norte es ideal para nómadas digitales, profesionales creativos, startups y
   )
 }
 
-export default RomaNortePage
+export default withCms(RomaNortePage)

@@ -1,4 +1,5 @@
 "use client"
+import { CmsMedia } from "@/components/studio/SiteContent";
 import NavMenu from "./Menu/NavMenu"
 import Link from "next/link"
 import Image from "next/image"
@@ -32,7 +33,7 @@ const HeaderFive = ({ style }: any) => {
                      {/* LOGO */}
                      <div className="logo order-lg-0">
                         <Link href={homeHref} className="d-flex align-items-center">
-                           <Image 
+                           <CmsMedia as={Image} field="layouts.headers.HeaderFive.Image.1" kind="image" altField="layouts.headers.HeaderFive.alt.1"
                               src="/images/logo.png"
                               alt="LC Inmobiliaria" 
                               width={140} 

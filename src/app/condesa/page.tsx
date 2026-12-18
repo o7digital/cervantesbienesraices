@@ -1,3 +1,4 @@
+import { withCms } from "@/components/studio/SiteContent";
 import LocalityPage from "@/components/localities/LocalityPage"
 import Wrapper from "@/layouts/Wrapper"
 import { Metadata } from 'next'
@@ -83,4 +84,4 @@ Ideal para jóvenes profesionales, artistas, nómadas digitales y familias que b
   )
 }
 
-export default CondesaPage
+export default withCms(CondesaPage)

@@ -1,3 +1,4 @@
+import { withCms } from "@/components/studio/SiteContent";
 import type { Metadata } from "next"
 import Wrapper from "@/layouts/Wrapper"
 import HeaderFive from "@/layouts/headers/HeaderFive"
@@ -30,7 +31,7 @@ export const metadata: Metadata = {
   },
 }
 
-export default function PolitiqueConfidentialite() {
+  function PolitiqueConfidentialite() {
   return (
     <Wrapper>
       <HeaderFive />
@@ -39,3 +40,5 @@ export default function PolitiqueConfidentialite() {
     </Wrapper>
   )
 }
+
+export default withCms(PolitiqueConfidentialite);

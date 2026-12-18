@@ -1,4 +1,5 @@
 "use client"
+import { CmsText } from "@/components/studio/SiteContent";
 import { useRef } from 'react';
 import { useSearchParams } from "next/navigation";
 import { toast } from 'react-toastify';
@@ -74,7 +75,7 @@ const ContactForm = () => {
 
    return (
       <form ref={form} onSubmit={handleSubmit(sendEmail)}>
-         <h3>Send Message</h3>
+         <CmsText as="h3" field="components.forms.ContactForm.h3.1" kind="text">Send Message</CmsText>
          {propertyTitle && (
             <div className="alert alert-light border mb-25">
                <strong>Property of interest:</strong> {propertyTitle}
@@ -85,14 +86,14 @@ const ContactForm = () => {
          <div className="row controls">
             <div className="col-12">
                <div className="input-group-meta form-group mb-30">
-                  <label htmlFor="">Name*</label>
+                  <CmsText as="label" field="components.forms.ContactForm.label.1" kind="text" htmlFor="">Name*</CmsText>
                   <input type="text" {...register("user_name")} name="user_name" placeholder="Your Name*" />
                   <p className="form_error">{errors.user_name?.message}</p>
                </div>
             </div>
             <div className="col-12">
                <div className="input-group-meta form-group mb-40">
-                  <label htmlFor="">Email*</label>
+                  <CmsText as="label" field="components.forms.ContactForm.label.2" kind="text" htmlFor="">Email*</CmsText>
                   <input type="email" {...register("user_email")} placeholder="Email Address*" name="user_email" />
                   <p className="form_error">{errors.user_email?.message}</p>
                </div>

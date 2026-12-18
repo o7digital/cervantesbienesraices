@@ -1,3 +1,4 @@
+import { CmsText } from "@/components/studio/SiteContent";
 import Image, { StaticImageData } from "next/image";
 
 import icon_1 from "@/assets/images/icon/icon_76.svg";
@@ -37,8 +38,8 @@ const BLockFeatureOneRu = () => {
     <div className="block-feature-one mt-150 xl-mt-120">
       <div className="container container-large">
         <div className="title-one text-center mb-60 xl-mb-30 lg-mb-20 wow fadeInUp">
-          <h3>Найдите идеальный дом</h3>
-          <p className="fs-24">Ваш надежный партнер по недвижимости на каждом этапе сделки.</p>
+          <CmsText as="h3" field="components.homes.home-eight-ru.BLockFeatureOneRu.h3.1" kind="text">Найдите идеальный дом</CmsText>
+          <CmsText as="p" field="components.homes.home-eight-ru.BLockFeatureOneRu.p.1" kind="text" className="fs-24">Ваш надежный партнер по недвижимости на каждом этапе сделки.</CmsText>
         </div>
 
         <div className="row gx-xl-5">

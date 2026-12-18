@@ -1,3 +1,4 @@
+import { withCms } from "@/components/studio/SiteContent";
 import { Metadata } from "next";
 import Wrapper from "@/layouts/Wrapper";
 import HeaderOne from "@/layouts/headers/HeaderOne";
@@ -18,4 +19,4 @@ const AnunciosDestacadosPage = () => (
   </Wrapper>
 );
 
-export default AnunciosDestacadosPage;
+export default withCms(AnunciosDestacadosPage);

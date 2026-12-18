@@ -1,4 +1,5 @@
 "use client"
+import { CmsText } from "@/components/studio/SiteContent";
 import { useState, useEffect } from "react"
 import Image from "next/image"
 import Link from "next/link"
@@ -108,7 +109,7 @@ const LocalityPage = ({
 
             {/* Attractions */}
             <div className="locality-attractions mb-60">
-              <h3 className="mb-30">Lugares de interés</h3>
+              <CmsText as="h3" field="components.localities.LocalityPage.h3.1" kind="text" className="mb-30">Lugares de interés</CmsText>
               <ul className="list-style-two">
                 {attractions.map((attraction, index) => (
                   <li key={index}>{attraction}</li>
@@ -118,7 +119,7 @@ const LocalityPage = ({
 
             {/* Transportation */}
             <div className="locality-transport mb-60">
-              <h3 className="mb-30">Transporte y accesibilidad</h3>
+              <CmsText as="h3" field="components.localities.LocalityPage.h3.2" kind="text" className="mb-30">Transporte y accesibilidad</CmsText>
               <div className="row">
                 {transportation.map((transport, index) => (
                   <div key={index} className="col-md-6 mb-15">
@@ -135,7 +136,7 @@ const LocalityPage = ({
             <div className="locality-properties mb-60">
               <h3 className="mb-30">Propiedades disponibles en {neighborhood}</h3>
               {loading ? (
-                <p>Cargando propiedades...</p>
+                <CmsText as="p" field="components.localities.LocalityPage.p.1" kind="text">Cargando propiedades...</CmsText>
               ) : properties.length > 0 ? (
                 <div className="row">
                   {properties.map((property) => (
@@ -149,12 +150,12 @@ const LocalityPage = ({
                   ))}
                 </div>
               ) : (
-                <p>Consulta nuestro catálogo completo de propiedades.</p>
+                <CmsText as="p" field="components.localities.LocalityPage.p.2" kind="text">Consulta nuestro catálogo completo de propiedades.</CmsText>
               )}
               <div className="text-center mt-40">
-                <Link href="/listing_06" className="btn-nine">
+                <CmsText as={Link} field="components.localities.LocalityPage.Link.1" kind="text" linkField="components.localities.LocalityPage.href.1" href="/listing_06" className="btn-nine">
                   Ver todas las propiedades
-                </Link>
+                </CmsText>
               </div>
             </div>
           </div>
@@ -166,11 +167,11 @@ const LocalityPage = ({
               <div className="price-info-card mb-40 p-30 bg-white shadow-sm rounded">
                 <h4 className="mb-25">Precios promedio en {neighborhood}</h4>
                 <div className="mb-20">
-                  <p className="text-muted mb-5">Venta</p>
+                  <CmsText as="p" field="components.localities.LocalityPage.p.3" kind="text" className="text-muted mb-5">Venta</CmsText>
                   <h5 className="text-dark">{avgPriceSale}</h5>
                 </div>
                 <div>
-                  <p className="text-muted mb-5">Renta mensual</p>
+                  <CmsText as="p" field="components.localities.LocalityPage.p.4" kind="text" className="text-muted mb-5">Renta mensual</CmsText>
                   <h5 className="text-dark">{avgPriceRent}</h5>
                 </div>
               </div>
@@ -178,10 +179,10 @@ const LocalityPage = ({
               {/* CTA */}
               <div className="cta-card p-30 bg-dark text-white rounded">
                 <h5 className="text-white mb-20">¿Buscas una propiedad en {neighborhood}?</h5>
-                <p className="mb-25">Nuestros asesores te ayudarán a encontrar tu hogar ideal.</p>
-                <Link href="/contact" className="btn-five w-100 text-center">
+                <CmsText as="p" field="components.localities.LocalityPage.p.5" kind="text" className="mb-25">Nuestros asesores te ayudarán a encontrar tu hogar ideal.</CmsText>
+                <CmsText as={Link} field="components.localities.LocalityPage.Link.2" kind="text" linkField="components.localities.LocalityPage.href.2" href="/contact" className="btn-five w-100 text-center">
                   Contactar asesor
-                </Link>
+                </CmsText>
               </div>
             </div>
           </div>

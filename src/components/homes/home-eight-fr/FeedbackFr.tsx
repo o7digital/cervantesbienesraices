@@ -1,4 +1,5 @@
 "use client"
+import { CmsText } from "@/components/studio/SiteContent";
 import Slider from "react-slick";
 import Image, { StaticImageData } from "next/image";
 
@@ -71,8 +72,8 @@ const FeedbackFr = () => {
       <div className="feedback-section-six bg-pink-two position-relative z-1 mt-170 xl-mt-120 pt-110 xl-pt-80 pb-120 xl-pb-80">
          <div className="container container-large">
             <div className="title-one text-center mb-80 xl-mb-50 md-mb-30">
-               <h3>Témoignages de Clients</h3>
-               <p className="fs-20 mt-xs">La satisfaction de nos clients parle d&apos;elle-même. Lisez leurs histoires.</p>
+               <CmsText as="h3" field="components.homes.home-eight-fr.FeedbackFr.h3.1" kind="text">Témoignages de Clients</CmsText>
+               <CmsText as="p" field="components.homes.home-eight-fr.FeedbackFr.p.1" kind="text" className="fs-20 mt-xs">La satisfaction de nos clients parle d&apos;elle-même. Lisez leurs histoires.</CmsText>
             </div>
          </div>
          <div className="slider-left">

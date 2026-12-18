@@ -1,3 +1,4 @@
+import { withCms } from "@/components/studio/SiteContent";
 import ServicesContent from "@/components/services/ServicesContent";
 import { servicesFr } from "@/data/services";
 import HeaderFive from "@/layouts/headers/HeaderFive";
@@ -35,4 +36,4 @@ const ServicesPageFr = () => {
   );
 };
 
-export default ServicesPageFr;
+export default withCms(ServicesPageFr);

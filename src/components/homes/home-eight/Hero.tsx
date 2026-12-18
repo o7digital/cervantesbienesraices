@@ -1,4 +1,5 @@
 "use client";
+import { CmsText, CmsBackground } from "@/components/studio/SiteContent";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import DropdownHomeEightEs from "@/components/search-dropdown/home-dropdown/DropdownHomeEightEs";
@@ -46,22 +47,22 @@ const Hero = () => {
     <div className="hero-banner-eight z-1 pt-250 xl-pt-200 pb-250 xl-pb-150 lg-pb-100 position-relative">
       {/* Slider d'arrière-plan (style Home Three) */}
       <Slider {...(sliderSettings as any)} className="hero-slider-one m0">
-        <div className="item m0"><div className="hero-img" style={{ backgroundImage: `url(/assets/images/media/img_26.jpg)` }}></div></div>
-        <div className="item m0"><div className="hero-img" style={{ backgroundImage: `url(/assets/images/media/img_27.jpg)` }}></div></div>
-        <div className="item m0"><div className="hero-img" style={{ backgroundImage: `url(/assets/images/media/img_28.jpg)` }}></div></div>
+        <div className="item m0"><CmsBackground field="components.homes.home-eight.Hero.background.1" src="/assets/images/media/img_26.jpg" className="hero-img" /></div>
+        <div className="item m0"><CmsBackground field="components.homes.home-eight.Hero.background.2" src="/assets/images/media/img_27.jpg" className="hero-img" /></div>
+        <div className="item m0"><CmsBackground field="components.homes.home-eight.Hero.background.3" src="/assets/images/media/img_28.jpg" className="hero-img" /></div>
       </Slider>
       <div className="container position-relative">
         <div className="row">
           <div className="col-xl-9 col-lg-10 col-md-10 m-auto">
-            <h1 className="hero-heading text-white text-center wow fadeInUp">
+            <CmsText as="h1" field="components.homes.home-eight.Hero.h1.1" kind="seo" className="hero-heading text-white text-center wow fadeInUp">
               Casas en Venta y Departamentos en Renta en México
-            </h1>
-            <p
+            </CmsText>
+            <CmsText as="p" field="components.homes.home-eight.Hero.p.1" kind="text"
               className="fs-24 text-white text-center pt-35 wow fadeInUp"
               data-wow-delay="0.1s"
             >
               Cervantes Bienes Raíces – Asesoría inmobiliaria profesional con más de 20 años de experiencia en CDMX, Polanco, Condesa y toda el área metropolitana.
-            </p>
+            </CmsText>
           </div>
         </div>
 

@@ -1,3 +1,4 @@
+import { CmsText } from "@/components/studio/SiteContent";
 import Image from "next/image"
 import feature_data from "@/data/home-data/FeatureData"
 
@@ -6,8 +7,8 @@ const BLockFeatureTwo = () => {
       <div className="block-feature-fourteen pt-120 xl-pt-100 pb-140 xl-pb-100 mt-170 xl-mt-120">
          <div className="container container-large">
             <div className="title-one text-center wow fadeInUp">
-               <h3 className="text-white">¿Por qué elegirnos?</h3>
-               <p className="fs-24 mt-xs text-white">Tu aliado líder en bienes raíces, transformando casas en sueños. </p>
+               <CmsText as="h3" field="components.homes.home-eight.BLockFeatureTwo.h3.1" kind="text" className="text-white">¿Por qué elegirnos?</CmsText>
+               <CmsText as="p" field="components.homes.home-eight.BLockFeatureTwo.p.1" kind="text" className="fs-24 mt-xs text-white">Tu aliado líder en bienes raíces, transformando casas en sueños. </CmsText>
             </div>
 
             <div className="card-bg-wrapper wow fadeInUp mt-70 lg-mt-50">

@@ -1,3 +1,4 @@
+import { CmsMedia, CmsText } from "@/components/studio/SiteContent";
 import Image from "next/image";
 
 const FancyBannerOneFr = () => {
@@ -8,7 +9,7 @@ const FancyBannerOneFr = () => {
           <div className="col-lg-4">
             <div className="d-flex align-items-center md-mb-30 gap-4 flex-wrap">
               <div className="profile-wrapper">
-                <Image
+                <CmsMedia as={Image} field="components.homes.home-eight-fr.FancyBannerOneFr.Image.1" kind="image" altField="components.homes.home-eight-fr.FancyBannerOneFr.alt.1"
                   src="/assets/images/icon/fotojavier.png"
                   alt="Javier Cervantes"
                   width={260}
@@ -18,7 +19,7 @@ const FancyBannerOneFr = () => {
                 />
               </div>
               <div className="ps-3 text" style={{ width: "auto", flex: "1 1 240px" }}>
-                <h6 className="fs-22">Javier Cervantes</h6>
+                <CmsText as="h6" field="components.homes.home-eight-fr.FancyBannerOneFr.h6.1" kind="text" className="fs-22">Javier Cervantes</CmsText>
                 <span className="fs-20">Fondateur & PDG de CERVANTES REAL ESTATE</span>
               </div>
             </div>

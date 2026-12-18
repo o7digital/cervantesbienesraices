@@ -1,5 +1,4 @@
 ---
-export const prerender = true;
 import AstroLayout from "../layouts/AstroLayout.astro";
 import SiteChrome from "../components/astro/SiteChrome";
 import Page from "../app/page";
@@ -8,6 +7,6 @@ const seo = getSeo("/");
 ---
 
 <AstroLayout {...seo}>
-  <Page client:load />
+  <Page cmsContent={Astro.locals.cms} client:load />
   <SiteChrome client:load />
 </AstroLayout>

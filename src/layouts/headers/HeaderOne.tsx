@@ -1,4 +1,5 @@
 "use client"
+import { CmsText } from "@/components/studio/SiteContent";
 import NavMenu from "./Menu/NavMenu"
 import Link from "next/link"
 import Image from "next/image"
@@ -16,7 +17,7 @@ const HeaderOne = ({ style }: any) => {
       <>
          <header className={`theme-main-menu menu-overlay menu-style-one sticky-menu ${sticky ? "fixed" : ""}`}>
             {!style && <div className="alert-wrapper text-center">
-               <p className="fs-16 m0 text-white">The <Link href="/listing_01" className="fw-500">flash sale</Link> go on. The offer will end in — <span>This Sunday</span></p>
+               <p className="fs-16 m0 text-white">The <CmsText as={Link} field="layouts.headers.HeaderOne.Link.1" kind="text" linkField="layouts.headers.HeaderOne.href.1" href="/listing_01" className="fw-500">flash sale</CmsText> go on. The offer will end in — <span>This Sunday</span></p>
             </div>}
             <div className="inner-content gap-one">
                <div className="top-header position-relative">
@@ -29,10 +30,10 @@ const HeaderOne = ({ style }: any) => {
                      <div className="right-widget ms-auto ms-lg-0 me-3 me-lg-0 order-lg-3">
                         <ul className="d-flex align-items-center style-none">
                            <li>
-                              <Link href="#" data-bs-toggle="modal" data-bs-target="#loginModal" className="btn-one"><i className="fa-regular fa-lock"></i> <span>Login</span></Link>
+                              <CmsText as={Link} field="layouts.headers.HeaderOne.Link.2" kind="text" linkField="layouts.headers.HeaderOne.href.2" href="#" data-bs-toggle="modal" data-bs-target="#loginModal" className="btn-one"><i className="fa-regular fa-lock"></i> <span>Login</span></CmsText>
                            </li>
                            <li className="d-none d-md-inline-block ms-3">
-                              <Link href="/dashboard/add-property" className="btn-two" target="_blank"><span>Add Listing</span> <i className="fa-thin fa-arrow-up-right"></i></Link>
+                              <CmsText as={Link} field="layouts.headers.HeaderOne.Link.3" kind="text" linkField="layouts.headers.HeaderOne.href.3" href="/dashboard/add-property" className="btn-two" target="_blank"><span>Add Listing</span> <i className="fa-thin fa-arrow-up-right"></i></CmsText>
                            </li>
                         </ul>
                      </div>

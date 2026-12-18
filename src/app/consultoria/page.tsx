@@ -1,3 +1,4 @@
+import { CmsText, withCms } from "@/components/studio/SiteContent";
 import type { Metadata } from "next"
 
 const BASE_URL = "https://www.cervantesbienesraices.com"
@@ -23,41 +24,43 @@ export const metadata: Metadata = {
   },
 }
 
-export default function Consultoria() {
+  function Consultoria() {
   return (
     <main className="container mx-auto py-16 px-4">
-      <h1 className="text-4xl font-bold mb-8">Consultoría</h1>
+      <CmsText as="h1" field="app.consultoria.page.h1.1" kind="seo" className="text-4xl font-bold mb-8">Consultoría</CmsText>
 
-      <p className="mb-6">
+      <CmsText as="p" field="app.consultoria.page.p.1" kind="text" className="mb-6">
         Además de nuestros servicios inmobiliarios, en <strong>LC Inmobiliaria</strong>
         ofrecemos <strong>consultoría estratégica</strong> para inversionistas y desarrolladores.
-      </p>
+      </CmsText>
 
-      <h2 className="text-2xl font-semibold mb-4">Áreas de consultoría</h2>
+      <CmsText as="h2" field="app.consultoria.page.h2.1" kind="seo" className="text-2xl font-semibold mb-4">Áreas de consultoría</CmsText>
       <ul className="list-disc list-inside space-y-3">
-        <li>
+        <CmsText as="li" field="app.consultoria.page.li.1" kind="text">
           📌 <strong>Análisis de mercado inmobiliario</strong> – 
           Estudios de viabilidad, tendencias y proyecciones de inversión.
-        </li>
-        <li>
+        </CmsText>
+        <CmsText as="li" field="app.consultoria.page.li.2" kind="text">
           🏗 <strong>Evaluación de terrenos y proyectos</strong> – 
           Identificación de riesgos y oportunidades para desarrollos inmobiliarios.
-        </li>
-        <li>
+        </CmsText>
+        <CmsText as="li" field="app.consultoria.page.li.3" kind="text">
           📑 <strong>Estructuración de proyectos</strong> – 
           Estrategias de compra, venta y desarrollo con enfoque de rentabilidad.
-        </li>
-        <li>
+        </CmsText>
+        <CmsText as="li" field="app.consultoria.page.li.4" kind="text">
           📊 <strong>Optimización de portafolios de inversión</strong> – 
           Asesoría en diversificación y maximización del valor de activos inmobiliarios.
-        </li>
+        </CmsText>
       </ul>
 
-      <p className="mt-6">
+      <CmsText as="p" field="app.consultoria.page.p.2" kind="text" className="mt-6">
         Nuestro compromiso es ofrecer a los inversionistas
         <strong> información precisa y estrategias claras</strong>
         que permitan tomar decisiones seguras y rentables en el mercado inmobiliario.
-      </p>
+      </CmsText>
     </main>
   );
 }
+
+export default withCms(Consultoria);

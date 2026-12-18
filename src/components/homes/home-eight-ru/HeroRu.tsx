@@ -1,4 +1,5 @@
 "use client";
+import { CmsText, CmsBackground } from "@/components/studio/SiteContent";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import DropdownHomeEightRu from "@/components/search-dropdown/home-dropdown/DropdownHomeEightRu";
@@ -46,24 +47,24 @@ const HeroRu = () => {
     <div className="hero-banner-eight z-1 pt-250 xl-pt-200 pb-250 xl-pb-150 lg-pb-100 position-relative">
       <Slider {...(sliderSettings as any)} className="hero-slider-one m0">
         <div className="item m0">
-          <div className="hero-img" style={{ backgroundImage: `url(/assets/images/media/img_26.jpg)` }}></div>
+          <CmsBackground field="components.homes.home-eight-ru.HeroRu.background.1" src="/assets/images/media/img_26.jpg" className="hero-img" />
         </div>
         <div className="item m0">
-          <div className="hero-img" style={{ backgroundImage: `url(/assets/images/media/img_27.jpg)` }}></div>
+          <CmsBackground field="components.homes.home-eight-ru.HeroRu.background.2" src="/assets/images/media/img_27.jpg" className="hero-img" />
         </div>
         <div className="item m0">
-          <div className="hero-img" style={{ backgroundImage: `url(/assets/images/media/img_28.jpg)` }}></div>
+          <CmsBackground field="components.homes.home-eight-ru.HeroRu.background.3" src="/assets/images/media/img_28.jpg" className="hero-img" />
         </div>
       </Slider>
       <div className="container position-relative">
         <div className="row">
           <div className="col-xl-9 col-lg-10 col-md-10 m-auto">
-            <h1 className="hero-heading text-white text-center wow fadeInUp">
+            <CmsText as="h1" field="components.homes.home-eight-ru.HeroRu.h1.1" kind="seo" className="hero-heading text-white text-center wow fadeInUp">
               Недвижимость в Мексике: покупка, продажа и аренда
-            </h1>
-            <p className="fs-24 text-white text-center pt-35 wow fadeInUp" data-wow-delay="0.1s">
+            </CmsText>
+            <CmsText as="p" field="components.homes.home-eight-ru.HeroRu.p.1" kind="text" className="fs-24 text-white text-center pt-35 wow fadeInUp" data-wow-delay="0.1s">
               Cervantes Bienes Raices специализируется на премиальной недвижимости и продаже ранчо по всей Мексике, опираясь на более чем 20 лет опыта.
-            </p>
+            </CmsText>
           </div>
         </div>
 

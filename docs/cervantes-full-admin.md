@@ -1,0 +1,39 @@
+# Full Admin Cervantes — prévisualisation
+
+## Environnement et routes
+
+- Dépôt : `o7digital/cervantesbienesraices`, branche `feat/cervantes-full-admin`, issue de `dev`.
+- Railway dev : [Directus](https://directus-dev-cbb6ab19.up.railway.app/admin/) · [projet Railway](https://railway.com/project/a8400652-10f6-4317-b296-f5f5c4238827). PostgreSQL et Directus disposent de volumes persistants. Le Dockerfile prépare les droits du volume puis lance Directus sans privilèges root.
+- `/admin` : écran de connexion, demande d'accès verte, tableau Full Admin, catalogue EasyBroker, modules CRM, Mailing, calendrier et liens Olivia.
+- `/api/studio/{status,session,login,logout,request,revision,history,draft,publish,restore,upload}` : passerelle CMS. Les écritures exigent un compte autorisé et la même origine.
+- `/api/studio/media/{id}?page=…` : média public uniquement si référencé dans la version publiée de cette page, ou accès privé éditeur.
+- `/api/studio/crm/…` : passerelle PulseCRM avec login personnel et tenant fixé côté serveur. `/auth/me` est vérifié à chaque lecture ou écriture.
+- `?studio-preview=1` sur une route éditable : aperçu privé sans indexation. Aucun brouillon ni contrôle visuel pour les visiteurs. Le parent éditeur utilise un iframe sandboxé sans scripts.
+
+## Accès et configuration
+
+Variables dans `.env.local.example`. Les cinq variables STUDIO CMS sont configurées exclusivement sur la branche de preview Vercel. Les credentials du compte administrateur Directus sont dans les variables Railway du service `directus`. Compte éditeur synthétique **uniquement pour la recette dev** : `editor-preview@example.com` ; mot de passe conservé dans la variable Railway `STUDIO_PREVIEW_EDITOR_PASSWORD`.
+
+Les demandes d'accès sont enregistrées dans `cervantes_access_requests`. L'administrateur vérifie l'identité, invite l'utilisateur nominatif dans Directus avec le rôle `Cervantes — Full Admin`, puis marque la demande traitée. Javier et Julio n'ont pas été créés ou invités automatiquement. Le compte CRM existant est conservé et le login CRM demande la connexion à l'identité personnelle.
+
+`STUDIO_CRM_TENANT_ID` est renseigné à partir du lien de rattachement Cervantes fourni par Olivier. Le tenant doit encore être vérifié via la session personnelle PulseCRM lors de la recette. Valider le compte actif, les droits Mindmap, Pulse Social, le fournisseur d'envoi et l'organisation Buffer depuis ce tenant. Valider les permissions de l'inbox Olivia du client `cervantesbienesraices` et le mapping des leads o7. Aucun secret d'autres clients n'est utilisé. L'intégration des formulaires nécessitera une clé et une confirmation du mapping dans le service CRM, puis des tests dans un tenant de test autorisé.
+
+## Utilisation de l'éditeur
+
+Sélectionner une page et un format d'écran. Cliquer sur les champs bleus pour les textes et médias, les champs rouges pour les headings SEO. Les métadonnées SEO sont dans l'inspecteur. Une vidéo institutionnelle facultative est disponible sur les pages d'accueil, avec URL HTTPS, poster et légende. Les photos JPEG/PNG/WebP/AVIF jusqu'à 3,5 Mo peuvent être téléversées. Les données EasyBroker sont affichées en lecture seule.
+
+Les changements restent privés jusqu'à publication explicite. Les révisions sont append-only et leur identifiant unique chemin/version refuse une sauvegarde concurrente. Le retour à une révision restaure un brouillon, la publication reste une action explicite. Les champs retournés au contenu d'origine utilisent le fallback du dépôt. Le texte personnalisé est rendu comme texte React échappé ; la mise en forme riche existante reste sur les valeurs d'origine.
+
+## Recette effectuée
+
+- Build Astro initial et build avec Full Admin réussis. Astro check sans erreur. Quatre tests unitaires (`node --test cms/model.test.mjs`) réussis, dont sécurité des URL et conversion horaire Mexico City été/hiver.
+- Directus Railway `/server/ping` répond `pong` ; PostgreSQL et stockage médias persistants.
+- Appels réels sur le CMS dev via le site : connexion éditeur, rejet sans session (401), requête d'origine étrangère (403), brouillon isolé, publication sur la preview, conflit version (409), retour au contenu d'origine et historique de 3 révisions QA.
+- Téléversement PNG et lecture privée confirmés ; accès anonyme à l'image non publiée rejeté (404). La première tentative a détecté les droits du volume ; corrigés dans le Dockerfile et vérifiés après redéploiement.
+- Aucun email, lead réel, post Buffer, tenant ou compte CRM ajouté. Le compte éditeur synthétique et ses révisions de test sont uniquement dans le CMS dev.
+
+## Étapes restantes et rollback
+
+Le module CRM est implémenté et la carte mentale réutilise le moteur Pulse. Les lectures/écritures réelles nécessitent une session PulseCRM autorisée dans le tenant configuré. L'éditeur Mailing offre édition, aperçu et export HTML avec persistance par le CRM disponible après connexion. Le calendrier affiche les événements des campagnes et utilise le fuseau America/Mexico_City. La programmation, synchronisation distante des posts Buffer, intégration d'Inbox/Admin IA directement dans le site et qualification des formulaires ne sont pas validées opérationnellement. Les liens vers les services existants et états de connexion permettent de poursuivre sans fausses confirmations. L'éditeur vidéo est limité aux URL, l'upload binaire aux images dans cette version.
+
+Avant la production, valider la preview avec Olivier, tester chaque rôle nominatif, la connexion tenant et les parcours marketing sur données de test, préparer le CMS production (sauvegarde des anciens volumes, migration additive et import des surcharges validées), puis déployer seulement sur accord. Le rollback du code est un retour au commit de site précédant Full Admin ; les révisions, collections et fichiers restent conservés pour la reprise. Le rollback éditorial s'effectue depuis l'historique, suivi d'une publication explicite.

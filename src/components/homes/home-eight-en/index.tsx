@@ -1,3 +1,4 @@
+import { CmsEditorialVideo } from "@/components/studio/SiteContent";
 import HeaderFive from "@/layouts/headers/HeaderFive";
 import HeroEn from "./HeroEn";
 import AboutSectionEn from "./AboutSectionEn";
@@ -17,6 +18,7 @@ const HomeEightEn = () => {
     <div className="main-page-wrapper">
       <HeaderFive />
       <HeroEn />
+      <CmsEditorialVideo field="components.homes.home-eight-en.editorialVideo" />
       <AboutSectionEn />
       <ServicesSectionEn />
       <BLockFeatureOneEn />

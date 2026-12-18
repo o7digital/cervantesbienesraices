@@ -1,3 +1,4 @@
+import { withCms } from "@/components/studio/SiteContent";
 import ServicesContent from "@/components/services/ServicesContent";
 import { servicesEs } from "@/data/services";
 import HeaderFive from "@/layouts/headers/HeaderFive";
@@ -8,7 +9,7 @@ export const metadata = {
   title: "Servicios inmobiliarios profesionales | Cervantes Bienes Raíces",
 };
 
-export default function Servicios() {
+  function Servicios() {
   return (
     <Wrapper>
       <div className="main-page-wrapper inner-page-shell">
@@ -24,3 +25,5 @@ export default function Servicios() {
     </Wrapper>
   );
 }
+
+export default withCms(Servicios);

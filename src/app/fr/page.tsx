@@ -1,3 +1,4 @@
+import { withCms } from "@/components/studio/SiteContent";
 import type { Metadata } from "next";
 import HomeEightFr from "@/components/homes/home-eight-fr";
 import Wrapper from "@/layouts/Wrapper";
@@ -54,4 +55,4 @@ const index = () => {
   );
 };
 
-export default index;
+export default withCms(index);

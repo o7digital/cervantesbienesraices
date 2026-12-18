@@ -1,4 +1,5 @@
 "use client";
+import { CmsText, CmsBackground } from "@/components/studio/SiteContent";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import DropdownHomeEightFr from "@/components/search-dropdown/home-dropdown/DropdownHomeEightFr";
@@ -46,24 +47,24 @@ const HeroEn = () => {
     <div className="hero-banner-eight z-1 pt-250 xl-pt-200 pb-250 xl-pb-150 lg-pb-100 position-relative">
       <Slider {...(sliderSettings as any)} className="hero-slider-one m0">
         <div className="item m0">
-          <div className="hero-img" style={{ backgroundImage: `url(/assets/images/media/img_26.jpg)` }}></div>
+          <CmsBackground field="components.homes.home-eight-fr.HeroFr.background.1" src="/assets/images/media/img_26.jpg" className="hero-img" />
         </div>
         <div className="item m0">
-          <div className="hero-img" style={{ backgroundImage: `url(/assets/images/media/img_27.jpg)` }}></div>
+          <CmsBackground field="components.homes.home-eight-fr.HeroFr.background.2" src="/assets/images/media/img_27.jpg" className="hero-img" />
         </div>
         <div className="item m0">
-          <div className="hero-img" style={{ backgroundImage: `url(/assets/images/media/img_28.jpg)` }}></div>
+          <CmsBackground field="components.homes.home-eight-fr.HeroFr.background.3" src="/assets/images/media/img_28.jpg" className="hero-img" />
         </div>
       </Slider>
       <div className="container position-relative">
         <div className="row">
           <div className="col-xl-9 col-lg-10 col-md-10 m-auto">
-            <h1 className="hero-heading text-white text-center wow fadeInUp">
+            <CmsText as="h1" field="components.homes.home-eight-fr.HeroFr.h1.1" kind="seo" className="hero-heading text-white text-center wow fadeInUp">
               Maisons à Vendre et Appartements à Louer au Mexique
-            </h1>
-            <p className="fs-24 text-white text-center pt-35 wow fadeInUp" data-wow-delay="0.1s">
+            </CmsText>
+            <CmsText as="p" field="components.homes.home-eight-fr.HeroFr.p.1" kind="text" className="fs-24 text-white text-center pt-35 wow fadeInUp" data-wow-delay="0.1s">
               Cervantes Immobilier est spécialisé dans la vente de ranchs au Mexique et propose un conseil immobilier professionnel fort de plus de 20 ans d’expérience.
-            </p>
+            </CmsText>
           </div>
         </div>
 

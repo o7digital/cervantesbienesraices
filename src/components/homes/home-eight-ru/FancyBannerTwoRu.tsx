@@ -1,3 +1,4 @@
+import { CmsText } from "@/components/studio/SiteContent";
 import Image from "next/image";
 import fancyShape from "@/assets/images/shape/shape_30.svg";
 import Link from "next/link";
@@ -9,13 +10,13 @@ const FancyBannerTwoRu = () => {
         <div className="row">
           <div className="col-xl-8 m-auto text-center">
             <div className="title-one mb-40 lg-mb-20">
-              <h2 className="font-garamond fs-xl text-white">
+              <CmsText as="h2" field="components.homes.home-eight-ru.FancyBannerTwoRu.h2.1" kind="seo" className="font-garamond fs-xl text-white">
                 Есть вопрос? <br /> Свяжитесь с нами.
-              </h2>
+              </CmsText>
             </div>
-            <Link href="/contact" className="btn-nine text-uppercase">
+            <CmsText as={Link} field="components.homes.home-eight-ru.FancyBannerTwoRu.Link.1" kind="text" linkField="components.homes.home-eight-ru.FancyBannerTwoRu.href.1" href="/contact" className="btn-nine text-uppercase">
               <span>Написать</span>
-            </Link>
+            </CmsText>
           </div>
         </div>
       </div>

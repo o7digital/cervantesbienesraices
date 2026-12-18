@@ -1,3 +1,4 @@
+import { withCms } from "@/components/studio/SiteContent";
 import type { Metadata } from "next";
 import Contact from "@/components/inner-pages/contact";
 import Wrapper from "@/layouts/Wrapper";
@@ -36,4 +37,4 @@ const index = () => {
   );
 };
 
-export default index;
+export default withCms(index);

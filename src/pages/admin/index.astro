@@ -1,0 +1,11 @@
+---
+import Studio from '@/components/studio/Studio';
+import { configured, requireSession } from '@/lib/studio/server';
+let name = '';
+try { name = (await requireSession(Astro)).name; } catch {}
+---
+<!doctype html>
+<html lang="es-MX">
+  <head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="robots" content="noindex,nofollow"/><title>Full Admin · Cervantes Bienes Raíces</title></head>
+  <body><Studio client:load initialName={name} configured={configured()} /></body>
+</html>

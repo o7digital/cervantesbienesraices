@@ -1,4 +1,5 @@
 "use client"
+import { CmsText } from "@/components/studio/SiteContent";
 import Image from "next/image"
 import Link from "next/link"
 
@@ -18,11 +19,11 @@ const FooterThreeEn = () => {
                               <Image src={footerLogo} alt="Cervantes Real Estate" />
                            </Link>
                         </div>
-                        <p className="mb-45 lg-mb-30">
+                        <CmsText as="p" field="layouts.footers.FooterThreeEn.p.1" kind="text" className="mb-45 lg-mb-30">
                            Cervantes Real Estate specializes in ranch sales throughout Mexico.<br />
                            Cerrada de Bezares 133, Col. Lomas de Bezares, <br />
                            CP 11910, Miguel Hidalgo, CDMX.
-                        </p>
+                        </CmsText>
                         <ul className="style-none d-flex align-items-center social-icon">
                            <li><Link href="#"><i className="fa-brands fa-facebook-f"></i></Link></li>
                            <li><Link href="#"><i className="fa-brands fa-instagram"></i></Link></li>
@@ -34,11 +35,11 @@ const FooterThreeEn = () => {
 
                   <div className="col-xl-3 col-lg-4 col-md-6 mb-30">
                      <div className="footer-nav">
-                        <h5 className="footer-title">Newsletter</h5>
-                        <p className="mb-20">Subscribe to receive important updates.</p>
+                        <CmsText as="h5" field="layouts.footers.FooterThreeEn.h5.1" kind="text" className="footer-title">Newsletter</CmsText>
+                        <CmsText as="p" field="layouts.footers.FooterThreeEn.p.2" kind="text" className="mb-20">Subscribe to receive important updates.</CmsText>
                         <div className="email-input-group d-flex">
                            <input type="email" placeholder="Enter your email" />
-                           <button type="submit" className="btn-four fw-500 text-uppercase">Send</button>
+                           <CmsText as="button" field="layouts.footers.FooterThreeEn.button.1" kind="text" type="submit" className="btn-four fw-500 text-uppercase">Send</CmsText>
                         </div>
                         <div className="fs-14 mt-10">We only send relevant and valuable emails.</div>
                      </div>
@@ -49,10 +50,10 @@ const FooterThreeEn = () => {
          
          <div className="bottom-footer">
             <div className="container text-center">
-               <p className="seo-footer">
+               <CmsText as="p" field="layouts.footers.FooterThreeEn.p.3" kind="text" className="seo-footer">
                   luxury real estate Mexico City · professional real estate agency Mexico City · professional real estate advisory CDMX · professional property advisor Mexico City · selected homes for sale Mexico City · luxury apartments for sale Mexico City · exclusive properties in Mexico City · luxury real estate Polanco · selected apartments in Polanco · homes for sale Polanco CDMX · luxury properties in Condesa CDMX · selected apartments Condesa Mexico City · luxury real estate Roma Norte · properties in Valle de Bravo · properties in Cuernavaca Morelos · land and homes for developers in Valle de Bravo · best value homes in Valle de Bravo · best value homes in Cuernavaca · homes for developers in Cuernavaca · homes and land for developers in CDMX Mexico · professional property valuation Mexico City · real estate investment CDMX
-               </p>
-               <p className="m-0">Copyright ©2025 CERVANTES REAL ESTATE. All rights reserved.</p>
+               </CmsText>
+               <CmsText as="p" field="layouts.footers.FooterThreeEn.p.4" kind="text" className="m-0">Copyright ©2025 CERVANTES REAL ESTATE. All rights reserved.</CmsText>
             </div>
          </div>
       </div>

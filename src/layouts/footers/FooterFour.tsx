@@ -1,3 +1,4 @@
+import { CmsText } from "@/components/studio/SiteContent";
 import Image from "next/image"
 
 import footerLogo from "@/assets/images/logo/logo_06.svg"
@@ -18,8 +19,8 @@ const FooterFour = () => {
                               <Image src={footerLogo} alt="LC Inmobiliaria" />
                            </Link>
                         </div>
-                        <p className="mb-30 xs-mb-20">Av. Paseo de la Reforma 350, Piso 8, Col. Juárez, CDMX, México</p>
-                        <Link href="mailto:contacto@lcinmobiliaria.com" className="email tran3s mb-60 md-mb-30">contacto@lcinmobiliaria.com</Link>
+                        <CmsText as="p" field="layouts.footers.FooterFour.p.1" kind="text" className="mb-30 xs-mb-20">Av. Paseo de la Reforma 350, Piso 8, Col. Juárez, CDMX, México</CmsText>
+                        <CmsText as={Link} field="layouts.footers.FooterFour.Link.1" kind="text" linkField="layouts.footers.FooterFour.href.1" href="mailto:contacto@lcinmobiliaria.com" className="email tran3s mb-60 md-mb-30">contacto@lcinmobiliaria.com</CmsText>
                         <ul className="style-none d-flex align-items-center social-icon">
                            <li><Link href="#"><i className="fa-brands fa-facebook-f"></i></Link></li>
                            <li><Link href="#"><i className="fa-brands fa-twitter"></i></Link></li>
@@ -42,7 +43,7 @@ const FooterFour = () => {
                </div>
             </div>
             <div className="bottom-footer">
-               <p className="m0 text-center fs-16">Copyright ©2025 CERVANTES BIENES RAICES. Todos los derechos reservados.</p>
+               <CmsText as="p" field="layouts.footers.FooterFour.p.2" kind="text" className="m0 text-center fs-16">Copyright ©2025 CERVANTES BIENES RAICES. Todos los derechos reservados.</CmsText>
             </div>
          </div>
          <Image src={footerShape} alt="" className="lazy-img shapes shape_01" />

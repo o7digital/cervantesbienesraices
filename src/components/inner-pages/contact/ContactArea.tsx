@@ -1,3 +1,4 @@
+import { CmsText } from "@/components/studio/SiteContent";
 import Link from "next/link"
 import Image from "next/image"
 
@@ -39,7 +40,7 @@ const ContactArea = () => {
             <div className="row">
                <div className="col-xxl-9 col-xl-8 col-lg-10 m-auto">
                   <div className="title-one text-center wow fadeInUp">
-                     <h3>Questions? Feel Free to Reach Out Via Message.</h3>
+                     <CmsText as="h3" field="components.inner-pages.contact.ContactArea.h3.1" kind="text">Questions? Feel Free to Reach Out Via Message.</CmsText>
                   </div>
                </div>
             </div>
