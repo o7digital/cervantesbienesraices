@@ -65,9 +65,13 @@ function valueOfNode(node: HTMLElement) {
 function Auth({ configured }: { configured: boolean }) {
   const [request, setRequest] = useState(false),
     [busy, setBusy] = useState(false),
+    [ready, setReady] = useState(false),
+    [showPassword, setShowPassword] = useState(false),
     [message, setMessage] = useState("");
+  useEffect(() => setReady(true), []);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!ready || busy || !configured) return;
     setBusy(true);
     setMessage("");
     const body = Object.fromEntries(new FormData(event.currentTarget));
@@ -103,7 +107,7 @@ function Auth({ configured }: { configured: boolean }) {
         {!configured && (
           <p className="message">El CMS está pendiente de configuración.</p>
         )}
-        <form onSubmit={submit}>
+        <form method="post" onSubmit={submit}>
           {request && (
             <label>
               Nombre
@@ -112,25 +116,51 @@ function Auth({ configured }: { configured: boolean }) {
           )}
           <label>
             Correo electrónico
-            <input type="email" name="email" required autoComplete="email" />
+            <input
+              type="email"
+              name="email"
+              required
+              autoComplete={request ? "email" : "username"}
+              autoCapitalize="none"
+              spellCheck={false}
+            />
           </label>
           {!request && (
-            <label>
-              Contraseña
-              <input
-                type="password"
-                name="password"
-                required
-                autoComplete="current-password"
-              />
-            </label>
+            <div className="auth-password">
+              <label htmlFor="studio-password">Contraseña</label>
+              <div className="auth-password-row">
+                <input
+                  id="studio-password"
+                  type={showPassword ? "text" : "password"}
+                  name="password"
+                  required
+                  autoComplete="current-password"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                />
+                <button
+                  type="button"
+                  aria-pressed={showPassword}
+                  disabled={!ready}
+                  onClick={() => setShowPassword((value) => !value)}
+                >
+                  {showPassword ? "Ocultar" : "Mostrar"}
+                </button>
+              </div>
+            </div>
           )}
-          <button className="green" disabled={busy || !configured}>
-            {busy
-              ? "Procesando…"
-              : request
-                ? "Enviar solicitud"
-                : "Iniciar sesión"}
+          <button
+            type="submit"
+            className="green"
+            disabled={!ready || busy || !configured}
+          >
+            {!ready
+              ? "Cargando…"
+              : busy
+                ? "Procesando…"
+                : request
+                  ? "Enviar solicitud"
+                  : "Iniciar sesión"}
           </button>
         </form>
         {message && (
@@ -140,8 +170,10 @@ function Auth({ configured }: { configured: boolean }) {
         )}
         <button
           className="link-button"
+          disabled={!ready}
           onClick={() => {
             setRequest(!request);
+            setShowPassword(false);
             setMessage("");
           }}
         >

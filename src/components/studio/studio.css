@@ -123,6 +123,24 @@ select:focus {
 .auth-panel button {
   width: 100%;
 }
+.auth-password {
+  display: grid;
+  gap: 6px;
+}
+.auth-password-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.auth-password-row input {
+  flex: 1;
+  min-width: 0;
+}
+.auth-password-row button {
+  flex: 0 0 auto;
+  width: auto;
+  font-size: 13px;
+}
 .link-button {
   border: 1px solid #b7d6c6;
   color: var(--green);

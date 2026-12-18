@@ -216,18 +216,31 @@ export async function login(context: APIContext, body: any) {
     body.password.length > 1000
   )
     throw new StudioError(400, "Revisa tu correo y contraseña.");
-  const auth = await cms("/auth/login", "", "POST", {
-    email: body.email,
-    password: body.password,
-    mode: "json",
-  });
+  const email = body.email.trim().toLowerCase();
+  if (!email || !body.password)
+    throw new StudioError(400, "Introduce tu correo y contraseña.");
+  let auth;
+  try {
+    auth = await cms("/auth/login", "", "POST", {
+      email,
+      password: body.password,
+      mode: "json",
+    });
+  } catch (error) {
+    if (error instanceof StudioError && error.status === 401)
+      throw new StudioError(
+        401,
+        "Correo o contraseña incorrectos. Comprueba tus datos.",
+      );
+    throw error;
+  }
   const user = await cms("/users/me?fields=id", auth.access_token);
   const identity = tokenIdentity(auth.access_token);
   const active = await activeIdentity(auth.access_token, user.id, identity);
   const session = {
     access: auth.access_token,
     expires: Date.now() + auth.expires,
-    name: body.email,
+    name: email,
     id: user.id,
     role: identity.role,
     ...active,
