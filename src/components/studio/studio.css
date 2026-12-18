@@ -373,6 +373,14 @@ select:focus {
   padding: 20px;
   text-align: center;
 }
+.overview-grid .connection {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.overview-grid .connection button {
+  margin-top: auto;
+}
 .inspector {
   padding: 18px;
   background: white;

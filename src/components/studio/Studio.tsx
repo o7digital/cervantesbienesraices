@@ -44,6 +44,18 @@ const moduleLabels = [
   "Usuarios y accesos",
 ];
 const modulePaths = ["overview", "site", "properties", "crm", "olivia", "mindmap", "mailing", "buffer", "calendar", "settings", "users"];
+const overviewModules = [
+  { index: 1, title: "Editar sitio", description: "Edición visual, SEO, medios y revisiones.", action: "Abrir editor" },
+  { index: 2, title: "Propiedades", description: "Catálogo inmobiliario de EasyBroker.", action: "Ver catálogo" },
+  { index: 3, title: "CRM", description: "Prospectos, contactos, oportunidades y tareas.", action: "Abrir CRM" },
+  { index: 4, title: "Olivia IA", description: "Conversaciones, atención humana y perfil del asistente.", action: "Ver conversaciones" },
+  { index: 5, title: "Mapa mental", description: "Temas, ideas y borradores editoriales.", action: "Abrir mapa" },
+  { index: 6, title: "Mailing", description: "Diseño de newsletters y campañas mensuales.", action: "Editar campañas" },
+  { index: 7, title: "Redes sociales", description: "Canales Buffer, borradores y publicaciones.", action: "Gestionar redes" },
+  { index: 8, title: "Calendario", description: "Eventos y publicaciones de marketing.", action: "Ver calendario" },
+  { index: 9, title: "Configuración", description: "Estado de las conexiones de Cervantes.", action: "Ver conexiones" },
+  { index: 10, title: "Usuarios y accesos", description: "Permisos, cuentas y solicitudes de acceso.", action: "Administrar usuarios" },
+];
 function moduleIndex(target: string | null, superAdmin: boolean) {
   const index = modulePaths.indexOf(target || "site");
   return index < 0 || (index === 10 && !superAdmin) ? 1 : index;
@@ -915,6 +927,8 @@ export default function Studio({
   function openModule(index: number) {
     const url = new URL(location.href);
     url.searchParams.set("module", modulePaths[index]);
+    url.searchParams.delete("property");
+    url.searchParams.delete("campaign");
     history.pushState(null, "", url);
     setModule(index);
   }
@@ -970,19 +984,14 @@ export default function Studio({
               <h1>Resumen</h1>
               <span className="approved">● Full Admin conectado</span>
             </div>
-            <div className="connection-grid">
-              <article className="connection">
-                <h3>Editar sitio</h3>
-                <p>Contenido, SEO, medios y publicación.</p>
-                <button className="green" onClick={() => openModule(1)}>
-                  Abrir WYSIWAVE
-                </button>
-              </article>
-              <article className="connection">
-                <h3>Propiedades</h3>
-                <p>Catálogo EasyBroker en consulta.</p>
-                <button onClick={() => openModule(2)}>Ver propiedades</button>
-              </article>
+            <div className="connection-grid overview-grid">
+              {overviewModules.filter(({ index }) => index !== 10 || superAdmin).map(({ index, title, description, action }) => (
+                <article key={index} className="connection">
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                  <button onClick={() => openModule(index)}>{action} →</button>
+                </article>
+              ))}
             </div>
           </>
         ) : (
