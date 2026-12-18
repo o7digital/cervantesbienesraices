@@ -86,7 +86,7 @@ export const POST: APIRoute = async (context) => {
     if (action === "login") return json(await login(context, body));
     if (action === "request") return json(await requestAccess(body), 201);
     if (action === "logout") {
-      logout(context);
+      await logout(context);
       return json({ ok: true });
     }
     const session = await requireSession(context);

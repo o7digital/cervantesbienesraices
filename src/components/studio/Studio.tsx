@@ -11,6 +11,7 @@ import CrmModules, { CrmConnectionsPanel } from "./CrmModules";
 import OliviaWorkspace, { OliviaConnection } from "./OliviaWorkspace";
 import UsersAdmin from "./UsersAdmin";
 import { readAccessFile } from "@/lib/studio/accessFile";
+import { sessionExpiredEvent, studioResponse } from "@/lib/studio/client";
 
 async function api(path: string, body?: unknown) {
   const response = await fetch(
@@ -26,10 +27,7 @@ async function api(path: string, body?: unknown) {
           body: body instanceof FormData ? body : JSON.stringify(body),
         },
   );
-  const data = await response.json();
-  if (!response.ok)
-    throw Error(data.error || "No se pudo completar la operación.");
-  return data;
+  return studioResponse<any>(response, "No se pudo completar la operación.");
 }
 const devices = { desktop: 1440, tablet: 820, mobile: 390 };
 const moduleLabels = [
@@ -45,6 +43,11 @@ const moduleLabels = [
   "Configuración",
   "Usuarios y accesos",
 ];
+const modulePaths = ["overview", "site", "properties", "crm", "olivia", "mindmap", "mailing", "buffer", "calendar", "settings", "users"];
+function moduleIndex(target: string | null, superAdmin: boolean) {
+  const index = modulePaths.indexOf(target || "site");
+  return index < 0 || (index === 10 && !superAdmin) ? 1 : index;
+}
 type Selected = {
   key: string;
   kind: FieldKind;
@@ -63,7 +66,7 @@ function valueOfNode(node: HTMLElement) {
   );
 }
 
-function Auth({ configured }: { configured: boolean }) {
+function Auth({ configured, expired = false }: { configured: boolean; expired?: boolean }) {
   const [request, setRequest] = useState(false),
     [busy, setBusy] = useState(false),
     [ready, setReady] = useState(false),
@@ -120,7 +123,7 @@ function Auth({ configured }: { configured: boolean }) {
         <p>
           {request
             ? "Envía tu solicitud para que un administrador autorice tu cuenta."
-            : "Ingresa con tu cuenta autorizada."}
+            : expired ? "Tu sesión ha terminado. Inicia sesión para volver al módulo que estabas utilizando." : "Ingresa con tu cuenta autorizada."}
         </p>
         {!configured && (
           <p className="message">El CMS está pendiente de configuración.</p>
@@ -237,6 +240,9 @@ function VisualEditor() {
     [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false),
     [reload, setReload] = useState(0),
+    [revisionAttempt, setRevisionAttempt] = useState(0),
+    [loadedPage, setLoadedPage] = useState(""),
+    [frameError, setFrameError] = useState(false),
     [historyRows, setHistoryRows] = useState<Revision[]>([]),
     [seo, setSeo] = useState<Content>({}),
     [frameFields, setFrameFields] = useState<{ key: string; label: string }[]>(
@@ -253,6 +259,10 @@ function VisualEditor() {
     setBusy(true);
     setMessage("");
     setSelected(null);
+    setLoadedPage("");
+    setFrameError(false);
+    setFrameFields([]);
+    setSeo({});
     docRef.current = null;
     setChanges({});
     setHistoryRows([]);
@@ -260,6 +270,7 @@ function VisualEditor() {
       .then((data) => {
         if (active) {
           setRevision(data);
+          setLoadedPage(page);
           setReload((n) => n + 1);
         }
       })
@@ -268,7 +279,7 @@ function VisualEditor() {
     return () => {
       active = false;
     };
-  }, [page]);
+  }, [page, revisionAttempt]);
   useEffect(() => {
     if (!canvas.current) return;
     const el = canvas.current;
@@ -352,11 +363,15 @@ function VisualEditor() {
   }
   function frameLoaded() {
     const doc = frame.current?.contentDocument;
-    if (
-      !doc?.querySelector('meta[name="cervantes-preview"]') ||
-      docRef.current === doc
-    )
+    if (!doc?.querySelector('meta[name="cervantes-preview"]')) {
+      if (doc?.readyState === "complete") {
+        setFrameError(true);
+        void api("session").catch(() => {});
+      }
       return;
+    }
+    if (docRef.current === doc) return;
+    setFrameError(false);
     docRef.current = doc;
     setFrameFields([
       ...new Map(
@@ -532,13 +547,13 @@ function VisualEditor() {
         <button onClick={() => setPreview(!preview)}>
           {preview ? "Editar página" : "Vista previa"}
         </button>
-        <button disabled={busy || !dirty} onClick={() => save("draft")}>
+        <button disabled={busy || loadedPage !== page || frameError || !dirty} onClick={() => save("draft")}>
           Guardar borrador
         </button>
         <button
           className="green"
           disabled={
-            busy ||
+            busy || loadedPage !== page || frameError ||
             (!dirty &&
               JSON.stringify(revision.draft) ===
                 JSON.stringify(revision.published))
@@ -576,7 +591,7 @@ function VisualEditor() {
             className="frame-wrap"
             style={{ width: devices[device] * scale, height: 650 }}
           >
-            <iframe
+            {loadedPage === page && !frameError ? <iframe
               key={`${page}:${reload}`}
               ref={frame}
               onLoad={frameLoaded}
@@ -588,7 +603,15 @@ function VisualEditor() {
                 height: 650 / scale,
                 transform: `scale(${scale})`,
               }}
-            />
+            /> : <div className="frame-status" role="status">
+              <p>{busy ? "Cargando la página…" : frameError ? "No se pudo cargar la página." : "No se pudo obtener la revisión."}</p>
+              {!busy && <button onClick={() => {
+                if (frameError) {
+                  setFrameError(false);
+                  setReload((n) => n + 1);
+                } else setRevisionAttempt((n) => n + 1);
+              }}>Volver a cargar</button>}
+            </div>}
           </div>
         </div>
         <aside className="inspector">
@@ -857,24 +880,45 @@ export default function Studio({
   initialName,
   configured,
   superAdmin = false,
-  directusAdminUrl,
+  initialModule = null,
 }: {
   initialName: string;
   configured: boolean;
   superAdmin?: boolean;
-  directusAdminUrl?: string;
+  initialModule?: string | null;
 }) {
-  const [module, setModule] = useState(1);
+  const [module, setModule] = useState(() => moduleIndex(initialModule, superAdmin));
+  const [sessionExpired, setSessionExpired] = useState(false);
   useEffect(() => {
-    const target = new URLSearchParams(location.search).get("module");
-    if (target === "crm") setModule(3);
-    if (target === "mailing") setModule(6);
-    if (target === "buffer") setModule(7);
-    if (target === "olivia") setModule(4);
-    if (target === "mindmap") setModule(5);
-    if (target === "users" && superAdmin) setModule(10);
+    const sync = () => setModule(moduleIndex(new URLSearchParams(location.search).get("module"), superAdmin));
+    sync();
+    window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
   }, [superAdmin]);
-  if (!initialName) return <Auth configured={configured} />;
+  useEffect(() => {
+    if (!initialName) return;
+    const expired = () => setSessionExpired(true);
+    const check = () => {
+      if (document.visibilityState === "visible")
+        void api("session").catch(() => {});
+    };
+    window.addEventListener(sessionExpiredEvent, expired);
+    document.addEventListener("visibilitychange", check);
+    const timer = window.setInterval(check, 5 * 60 * 1000);
+    check();
+    return () => {
+      window.removeEventListener(sessionExpiredEvent, expired);
+      document.removeEventListener("visibilitychange", check);
+      window.clearInterval(timer);
+    };
+  }, [initialName]);
+  function openModule(index: number) {
+    const url = new URL(location.href);
+    url.searchParams.set("module", modulePaths[index]);
+    history.pushState(null, "", url);
+    setModule(index);
+  }
+  if (!initialName || sessionExpired) return <Auth configured={configured} expired={sessionExpired} />;
   return (
     <div className="studio-shell">
       <aside className="sidebar">
@@ -892,7 +936,8 @@ export default function Studio({
                 <button
                   key={label}
                   className={module === i ? "selected" : ""}
-                  onClick={() => setModule(i)}
+                  aria-current={module === i ? "page" : undefined}
+                  onClick={() => openModule(i)}
                 >
                   {label}
                 </button>
@@ -929,14 +974,14 @@ export default function Studio({
               <article className="connection">
                 <h3>Editar sitio</h3>
                 <p>Contenido, SEO, medios y publicación.</p>
-                <button className="green" onClick={() => setModule(1)}>
+                <button className="green" onClick={() => openModule(1)}>
                   Abrir WYSIWAVE
                 </button>
               </article>
               <article className="connection">
                 <h3>Propiedades</h3>
                 <p>Catálogo EasyBroker en consulta.</p>
-                <button onClick={() => setModule(2)}>Ver propiedades</button>
+                <button onClick={() => openModule(2)}>Ver propiedades</button>
               </article>
             </div>
           </>
@@ -962,13 +1007,13 @@ export default function Studio({
                   <span className="approved">● CMS conectado</span>
                   <p>Acceso autorizado, revisiones y publicación.</p>
                   {superAdmin && (
-                    <button onClick={() => setModule(10)}>
+                    <button onClick={() => openModule(10)}>
                       Administrar usuarios y solicitudes
                     </button>
                   )}
                 </article>
                 <CrmConnectionsPanel />
-                <OliviaConnection onOpen={() => setModule(4)} />
+                <OliviaConnection onOpen={() => openModule(4)} />
               </div>
             )}
           </>

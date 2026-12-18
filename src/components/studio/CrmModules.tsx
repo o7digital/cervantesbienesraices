@@ -5,6 +5,7 @@ import MarketingCalendar, {
   type CalendarPublication,
 } from "./MarketingCalendar";
 import "./mindmap/mindmap.css";
+import { studioResponse } from "@/lib/studio/client";
 import {
   currentMonth,
   monthlyDraft,
@@ -30,10 +31,7 @@ async function crm<T = any>(
         }
       : {}),
   });
-  const result = await response.json();
-  if (!response.ok)
-    throw Error(result.error || "No se pudo acceder a PulseCRM.");
-  return result;
+  return studioResponse<T>(response, "No se pudo acceder a PulseCRM.");
 }
 function Connect({ onConnected }: { onConnected: () => void }) {
   const [configured, setConfigured] = useState<boolean | null>(null),
@@ -103,13 +101,6 @@ function Connect({ onConnected }: { onConnected: () => void }) {
           {message}
         </p>
       )}
-      <a
-        href="https://crm.o7digitalgroup.com/"
-        target="_blank"
-        rel="noreferrer"
-      >
-        Abrir CRM ↗
-      </a>
     </article>
   );
 }
@@ -1591,7 +1582,7 @@ export default function CrmModules({
             </button>
           )}
         </div>
-      ) : status?.delegated ? (
+      ) : !status || status.delegated || superAdmin ? (
         <article className="connection">
           <h3>Conexión CRM de Cervantes</h3>
           <p role="alert">

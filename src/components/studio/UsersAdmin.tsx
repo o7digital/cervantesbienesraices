@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { studioResponse } from "@/lib/studio/client";
 import "./users.css";
 
 type User = {
@@ -65,10 +66,7 @@ async function users<T = any>(input?: unknown): Promise<T> {
           body: JSON.stringify(input),
         }),
   });
-  const data = await r.json();
-  if (!r.ok)
-    throw new Error(data.error || "No se pudo completar la operación.");
-  return data;
+  return studioResponse<T>(r, "No se pudo completar la operación.");
 }
 export default function UsersAdmin() {
   const [rows, setRows] = useState<User[]>([]),

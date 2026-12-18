@@ -13,9 +13,8 @@ import {
 } from "@/lib/studio/crm";
 export const GET: APIRoute = async (context) => {
   try {
-    const session = await requireSession(context);
     if (context.params.action === "status")
-      return json(crmConnectionStatus(session));
+      return json(crmConnectionStatus(await requireSession(context)));
     return json(await crmRequest(context, context.params.action || "", "GET"));
   } catch (error) {
     return errorResponse(error);

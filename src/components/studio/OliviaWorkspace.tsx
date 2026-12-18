@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { studioResponse } from "@/lib/studio/client";
 import "./olivia.css";
 
 type OliviaMessage = {
@@ -98,10 +99,7 @@ async function olivia<T = any>(path: string, input?: unknown): Promise<T> {
           body: JSON.stringify(input),
         }),
   });
-  const result = await response.json();
-  if (!response.ok)
-    throw new Error(result.error || "No se pudo conectar Olivia.");
-  return result;
+  return studioResponse<T>(response, "No se pudo conectar Olivia.");
 }
 export function OliviaConnection({ onOpen }: { onOpen: () => void }) {
   const [text, setText] = useState("Comprobando conexión…"),
