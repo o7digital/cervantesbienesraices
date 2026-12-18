@@ -800,6 +800,7 @@ export default function Studio({
     if (target === "mailing") setModule(6);
     if (target === "buffer") setModule(7);
     if (target === "olivia") setModule(4);
+    if (target === "mindmap") setModule(5);
   }, []);
   if (!initialName) return <Auth configured={configured} />;
   return (

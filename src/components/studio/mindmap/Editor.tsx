@@ -31,16 +31,20 @@ function starter(brand: string, topics: string[]): MapDoc {
       y: 700,
     },
   ];
-  topics.forEach((title, i) =>
+  const leftCount = Math.ceil(topics.length / 2);
+  topics.forEach((title, i) => {
+    const left = i < leftCount;
+    const count = left ? leftCount : topics.length - leftCount;
+    const row = left ? i : i - leftCount;
     nodes.push({
       id: uid(),
       title,
       notes: "",
       color: i === 0 ? "green" : i === 1 ? "coffee" : "rose",
-      x: i === 0 ? 650 : 1550,
-      y: i === 2 ? 950 : 450,
-    }),
-  );
+      x: left ? 650 : 1550,
+      y: 700 + (row - (count - 1) / 2) * 220,
+    });
+  });
   return {
     id: uid(),
     revision: 0,
