@@ -193,6 +193,7 @@ export async function listUsers(context: APIContext) {
     ) as Promise<Account>,
   ]);
   return {
+    accessUrl: process.env.STUDIO_TEAM_ACCESS_URL || "",
     users: [
       accountSummary(self, undefined, true),
       ...accounts

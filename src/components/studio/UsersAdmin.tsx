@@ -72,6 +72,7 @@ async function users<T = any>(input?: unknown): Promise<T> {
 }
 export default function UsersAdmin() {
   const [rows, setRows] = useState<User[]>([]),
+    [accessUrl, setAccessUrl] = useState(""),
     [requests, setRequests] = useState<Request[]>([]),
     [loading, setLoading] = useState(true),
     [busy, setBusy] = useState(false),
@@ -83,9 +84,14 @@ export default function UsersAdmin() {
     [reveal, setReveal] = useState(false),
     [requestRole, setRequestRole] = useState<"crm" | "site">("crm");
   async function load() {
-    const data = await users<{ users: User[]; requests: Request[] }>();
+    const data = await users<{
+      users: User[];
+      requests: Request[];
+      accessUrl: string;
+    }>();
     setRows(data.users);
     setRequests(data.requests);
+    setAccessUrl(data.accessUrl);
     setLoading(false);
   }
   useEffect(() => {
@@ -151,7 +157,7 @@ export default function UsersAdmin() {
   );
   function credentialText() {
     if (!credential) return "";
-    return `Cervantes Bienes Raíces — Full Admin\n${location.origin}/admin\nCorreo: ${credential.account.email}\nContraseña inicial: ${credential.password}\nPermisos: ${roleLabel[credential.account.role]}\nComparte este documento exclusivamente con su titular.\n`;
+    return `Cervantes Bienes Raíces — Full Admin\n${accessUrl || `${location.origin}/admin`}\nCorreo: ${credential.account.email}\nContraseña inicial: ${credential.password}\nPermisos: ${roleLabel[credential.account.role]}\nComparte este documento exclusivamente con su titular.\n`;
   }
   function download() {
     const url = URL.createObjectURL(
@@ -173,9 +179,26 @@ export default function UsersAdmin() {
             sitio, PulseCRM y Olivia IA.
           </p>
         </div>
-        <button className="green" onClick={() => open()}>
-          + Crear usuario
-        </button>
+        <div className="users-actions">
+          <button
+            disabled={loading}
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(
+                  accessUrl || `${location.origin}/admin`,
+                );
+                setNotice("Enlace de acceso copiado.");
+              } catch {
+                setNotice("No se pudo copiar el enlace de acceso.");
+              }
+            }}
+          >
+            Copiar enlace del equipo
+          </button>
+          <button className="green" onClick={() => open()}>
+            + Crear usuario
+          </button>
+        </div>
       </div>
       <div className="users-metrics">
         {[
