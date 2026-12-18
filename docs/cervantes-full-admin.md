@@ -75,3 +75,5 @@ Recette Olivia : [Full Admin · Olivia IA](https://cervantesbienesraices-l9lub82
 ## Activation du Mapa mental
 
 À la demande d'Olivier, le droit éditorial du tenant existant CERVANTES BIENES RAICES a été passé de `LOCKED` à `INCLUDED` dans PulseCRM. Le rattachement à l'abonnement actif et l'identité du propriétaire gestionnaire ont été vérifiés avant l'activation. Le droit est inclus sans référence de paiement. Les appels réels `/editorial/access`, `/editorial/maps` et `/editorial/drafts` répondent 200. L'accès se fait depuis le Full Admin. Les six thèmes proposés sont répartis autour du nœud principal pour être immédiatement sélectionnables.
+
+Recette Firefox réussie sur le [Mapa mental activé](https://cervantesbienesraices-68xjf0822-olivier-steineur.vercel.app/admin?module=mindmap). Le premier mapa Cervantes a été sauvegardé dans PulseCRM (nœud central, six thèmes et six connexions), puis rechargé depuis le serveur et une idée a été sélectionnée. Les brouillons éditoriaux sont accessibles. Aucun message ni post de test envoyé. Build et Astro check réussis, cinq tests réussis, accueil et catalogue de la preview HTTP 200.
