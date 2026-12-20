@@ -1,5 +1,6 @@
 // Tenant-bound CRM gateway based on Nathalie Studio's crmIdentity/crmTokenFor.
 // The explicitly authorized site owner and CRM-enabled editors use the tenant-specific Studio connector.
+import { checkStudioLicense } from "./license";
 import type { APIContext } from "astro";
 import { createHash } from "node:crypto";
 import { sanitizeNewsletterHtml } from "./marketing";
@@ -45,6 +46,8 @@ async function upstream(
   method = "GET",
   data?: unknown,
 ) {
+  const access=await checkStudioLicense('studio:crm');
+  if(access!==200) throw new StudioError(access,access===403?'Acceso al módulo CRM suspendido o no autorizado. Contacta a soporte.':'No se pudo verificar el acceso al CRM. Vuelve a intentarlo.');
   if (!crmConfigured())
     throw new StudioError(
       503,

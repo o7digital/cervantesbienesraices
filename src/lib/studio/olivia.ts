@@ -1,3 +1,4 @@
+import { checkStudioLicense } from "./license";
 import type { APIContext } from "astro";
 import { crmRequest, delegatedAccess } from "./crm";
 import { requireSession, StudioError } from "./server";
@@ -8,6 +9,8 @@ const validId =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function upstream(session: Session, query = "", input?: unknown) {
+  const access=await checkStudioLicense('studio:olivia');
+  if(access!==200) throw new StudioError(access,access===403?'Acceso a Olivia suspendido o no autorizado. Contacta a soporte.':'No se pudo verificar el acceso a Olivia. Vuelve a intentarlo.');
   const url = process.env.STUDIO_OLIVIA_API_URL;
   const key = process.env.STUDIO_OLIVIA_INBOX_KEY;
   if (!url || !key)

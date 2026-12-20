@@ -1,4 +1,5 @@
 {
+  "git": { "deploymentEnabled": { "feature/o7-license-manager": false } },
   "version": 2,
   "framework": "astro",
   "buildCommand": "npm run build",

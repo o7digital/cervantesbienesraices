@@ -1,0 +1,6 @@
+crm-suites-o7-main/
+docs/
+data.db
+.env*
+**/*.map
+.git/
