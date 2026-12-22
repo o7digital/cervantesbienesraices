@@ -1,4 +1,6 @@
 "use client";
+import { usePublishedCatalog } from "@/hooks/usePublishedCatalog";
+import type { CatalogProperties } from "@/lib/catalogProperties";
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import PropertyCard from "@/components/common/PropertyCard";
@@ -76,54 +78,12 @@ const initialFilterState = {
   maxPrice: "",
 };
 
-const ListingSixAreaIt = () => {
+const ListingSixAreaIt = ({ initialProperties }: { initialProperties?: CatalogProperties }) => {
   const searchParams = useSearchParams();
-  const [properties, setProperties] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { properties, loading, failed } = usePublishedCatalog(initialProperties);
+  const error = failed ? "Non siamo riusciti a caricare le proprieta al momento." : null;
   const [inputs, setInputs] = useState(initialFilterState);
   const [filters, setFilters] = useState(initialFilterState);
-
-  useEffect(() => {
-    setLoading(true);
-    setError(null);
-
-    fetch("/api/properties?status=published")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data?.errors?.length) {
-          console.error("EasyBroker API error:", data.errors);
-          setError("Non siamo riusciti a caricare le proprieta al momento.");
-          setProperties([]);
-          setLoading(false);
-          return;
-        }
-
-        if (data?.error) {
-          console.error("/api/properties error:", data.error);
-          setError("Non siamo riusciti a caricare le proprieta al momento.");
-          setProperties([]);
-          setLoading(false);
-          return;
-        }
-
-        if (!Array.isArray(data?.content)) {
-          console.warn("Unexpected response from /api/properties:", data);
-          setError("Non siamo riusciti a caricare le proprieta al momento.");
-          setProperties([]);
-          setLoading(false);
-          return;
-        }
-
-        setProperties(data.content);
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.error("Error loading properties:", err);
-        setError("Non siamo riusciti a caricare le proprieta al momento.");
-        setLoading(false);
-      });
-  }, []);
 
   const typeOptionGroups = useMemo(() => {
     if (!properties.length) return [];

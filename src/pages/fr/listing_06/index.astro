@@ -1,12 +1,18 @@
 ---
 import AstroLayout from "../../../layouts/AstroLayout.astro";
 import SiteChrome from "../../../components/astro/SiteChrome";
-import Page from "../../../app/fr/listing_06/page";
+import CatalogShell from "@/components/inner-listing/CatalogShell";
+import Footer from "@/layouts/footers/FooterThreeFr";
+import ListingArea from "@/components/inner-listing/listing-06-fr/ListingSixAreaFr";
 import { getSeo } from "@/data/seo";
+import { loadPublishedCatalog } from "@/lib/publishedCatalog";
 const seo = getSeo("/fr/listing_06");
+const initialProperties = await loadPublishedCatalog(Astro.url.searchParams);
 ---
 
 <AstroLayout {...seo}>
-  <Page cmsContent={Astro.locals.cms} />
+  <CatalogShell footer={Footer} cmsContent={Astro.locals.cms}>
+    <ListingArea initialProperties={initialProperties} client:load />
+  </CatalogShell>
   {!Astro.locals.cms?.editing && <SiteChrome client:load />}
 </AstroLayout>

@@ -1,7 +1,8 @@
 "use client";
+import { usePublishedCatalog } from "@/hooks/usePublishedCatalog";
+import type { CatalogProperties } from "@/lib/catalogProperties";
 import { ChangeEvent, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import DropdownHomeEightEs from "@/components/search-dropdown/home-dropdown/DropdownHomeEightEs";
 import PropertyCard from "@/components/common/PropertyCard";
 
 const formatLocation = (location: any) => {
@@ -37,7 +38,7 @@ const mapOperationType = (operationType?: string) => {
   if (!operationType) return "";
   const normalized = operationType.toLowerCase();
   if (normalized === "sale") return "venta";
-  if (normalized === "rent") return "renta";
+  if (normalized === "rent" || normalized === "rental") return "renta";
   return normalized;
 };
 
@@ -68,23 +69,6 @@ const extractOperationAmounts = (operations: any[] | undefined) => {
     .filter((value): value is number => typeof value === "number" && !Number.isNaN(value));
 };
 
-const getPropertyTimestamp = (property: any) => {
-  const candidates = [
-    property?.updated_at,
-    property?.created_at,
-    property?.published_at,
-    property?.created_on,
-  ];
-
-  for (const candidate of candidates) {
-    if (!candidate) continue;
-    const timestamp = new Date(candidate).getTime();
-    if (!Number.isNaN(timestamp)) return timestamp;
-  }
-
-  return 0;
-};
-
 const initialFilterState = {
   type: "",
   propertyKind: "",
@@ -93,66 +77,12 @@ const initialFilterState = {
   maxPrice: "",
 };
 
-const ListingSixArea = () => {
+const ListingSixArea = ({ initialProperties }: { initialProperties?: CatalogProperties }) => {
   const searchParams = useSearchParams();
-  const [properties, setProperties] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  // Toggle temporal: publicadas vs archivadas (not_published + suspended)
-  const [statusView, setStatusView] = useState<"published" | "archived">("published");
+  const { properties, loading, failed } = usePublishedCatalog(initialProperties);
+  const error = failed ? "No se pudieron cargar las propiedades en este momento." : null;
   const [inputs, setInputs] = useState(initialFilterState);
   const [filters, setFilters] = useState(initialFilterState);
-
-  useEffect(() => {
-    // Cargar según el estado seleccionado
-    setLoading(true);
-    setError(null);
-    const url =
-      statusView === "published"
-        ? "/api/properties?status=published"
-        : "/api/properties?status=not_published,suspended";
-
-    fetch(url)
-      .then((res) => res.json())
-      .then((data) => {
-        // Caso 1: errores devueltos por EasyBroker (proxy directo)
-        if (data?.errors?.length) {
-          console.error("EasyBroker API error:", data.errors);
-          setError("No se pudieron cargar las propiedades en este momento.");
-          setProperties([]);
-          setLoading(false);
-          return;
-        }
-
-        // Caso 2: error estandarizado desde nuestro endpoint Next (status 500, campo 'error')
-        if (data?.error) {
-          console.error("/api/properties error:", data.error);
-          setError("No se pudieron cargar las propiedades en este momento.");
-          setProperties([]);
-          setLoading(false);
-          return;
-        }
-
-        // Validar estructura esperada
-        if (!Array.isArray(data?.content)) {
-          console.warn("Respuesta inesperada de /api/properties:", data);
-          setError("No se pudieron cargar las propiedades en este momento.");
-          setProperties([]);
-          setLoading(false);
-          return;
-        }
-
-        setProperties(
-          [...data.content].sort((a, b) => getPropertyTimestamp(b) - getPropertyTimestamp(a))
-        );
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.error("Error cargando propiedades:", err);
-        setError("No se pudieron cargar las propiedades en este momento.");
-        setLoading(false);
-      });
-  }, [statusView]);
 
   const typeOptionGroups = useMemo(() => {
     if (!properties.length) return [];

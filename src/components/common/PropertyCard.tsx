@@ -3,8 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useEffect } from "react";
-import Fancybox from "@/components/common/Fancybox";
+import { useState, useEffect, useRef } from "react";
+import "@fancyapps/ui/dist/fancybox/fancybox.css";
 import type { PropertyLanguage } from "@/utils/propertyLocalization";
 import styles from "./PropertyCard.module.css";
 
@@ -134,11 +134,12 @@ export default function PropertyCard({
 }: PropertyCardProps) {
   const pathname = usePathname();
   const [imageError, setImageError] = useState(false);
-  const [images, setImages] = useState<Array<{ url: string; title?: string }>>(property_images || []);
-  const [loadingImages, setLoadingImages] = useState(!property_images);
+  const gallery = useRef<Array<{ url: string }> | undefined>(undefined);
+  const pending = useRef<AbortController | null>(null);
+  const [loadingImages, setLoadingImages] = useState(false);
   const text = CARD_TEXT[language] ?? CARD_TEXT.es;
 
-  const imageUrl = title_image_full || title_image_thumb || "/images/default-property.jpg";
+  const imageUrl = title_image_full || title_image_thumb;
   const priceLabel = operations?.[0]?.formatted_amount || text.priceOnRequest;
   const operationType = operations?.[0]?.type || "";
   const normalizedOperationType = operationType.toLowerCase();
@@ -152,31 +153,49 @@ export default function PropertyCard({
   const contactHref = `${contactBasePath}?${contactQuery}#contact-form`;
   const detailHref = `/property/${public_id}`;
 
-  // Charger les images si elles ne sont pas déjà fournies
   useEffect(() => {
-    if (!property_images && public_id) {
-      fetch(`/api/property/${public_id}`)
-        .then((res) => res.json())
-        .then((data) => {
-          const propertyData = data?.property ?? data;
-          if (propertyData?.property_images) {
-            setImages(propertyData.property_images);
-          }
-          setLoadingImages(false);
-        })
-        .catch((err) => {
-          console.error("Error loading images:", err);
-          setLoadingImages(false);
-        });
-    }
-  }, [public_id, property_images]);
+    gallery.current = undefined;
+    return () => pending.current?.abort();
+  }, [public_id]);
 
-  const handleViewPhotos = (e: React.MouseEvent) => {
-    e.preventDefault();
-    // Déclencher le clic sur le premier lien Fancybox
-    const firstLink = document.querySelector(`[data-fancybox="gallery-${public_id}"]`) as HTMLElement;
-    if (firstLink) {
-      firstLink.click();
+  const handleViewPhotos = async () => {
+    if (pending.current) return;
+    const controller = new AbortController();
+    pending.current = controller;
+    setLoadingImages(true);
+    try {
+      let photos = property_images ?? gallery.current;
+      if (!photos) {
+        const response = await fetch(`/api/property/${encodeURIComponent(public_id)}`, { signal: controller.signal });
+        if (response.ok) {
+          const data = await response.json();
+          const items = (data.property ?? data).property_images;
+          if (Array.isArray(items)) {
+            photos = items.filter((item) => typeof item?.url === "string" && item.url);
+            gallery.current = photos;
+          }
+        }
+      }
+      const sources = photos?.length ? photos : imageUrl ? [{ url: imageUrl }] : [];
+      if (!sources.length) {
+        window.location.assign(detailHref);
+        return;
+      }
+      const { Fancybox } = await import("@fancyapps/ui");
+      if (controller.signal.aborted) return;
+      Fancybox.show(sources.map((photo, index) => {
+        const caption = document.createElement("span");
+        caption.textContent = `${title} - ${text.imageLabel} ${index + 1}`;
+        return { src: photo.url, type: "image", caption };
+      }), {
+        Carousel: { infinite: true },
+        Toolbar: { display: { left: ["infobar"], middle: [], right: ["slideshow", "thumbs", "close"] } },
+      });
+    } catch {
+      if (!controller.signal.aborted) window.location.assign(detailHref);
+    } finally {
+      pending.current = null;
+      if (!controller.signal.aborted) setLoadingImages(false);
     }
   };
 
@@ -184,13 +203,21 @@ export default function PropertyCard({
     <>
       <div className={styles.propertyCard}>
         <div className={styles.imageContainer}>
-          {!imageError ? (
+          {imageUrl && !imageError ? (
             <Link href={detailHref} aria-label={`Ver detalles de ${title}`}>
               <Image
                 src={imageUrl}
                 alt={title}
                 className={styles.propertyImage}
-                onError={() => setImageError(true)}
+                loading="lazy"
+                decoding="async"
+                onError={({ currentTarget }) => {
+                  if (title_image_thumb && currentTarget.getAttribute("src") !== title_image_thumb) {
+                    currentTarget.src = title_image_thumb;
+                  } else {
+                    setImageError(true);
+                  }
+                }}
                 width={600}
                 height={400}
                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
@@ -199,9 +226,9 @@ export default function PropertyCard({
               />
             </Link>
           ) : (
-            <div className={styles.imagePlaceholder}>
+            <Link className={styles.imagePlaceholder} href={detailHref} aria-label={title}>
               <i className="fa-solid fa-house fa-3x"></i>
-            </div>
+            </Link>
           )}
           <div className={styles.tag}>
             {isForSale ? text.forSale : text.forRent}
@@ -262,40 +289,6 @@ export default function PropertyCard({
         </div>
       </div>
 
-      {/* Galerie cachée pour Fancybox */}
-      <div style={{ display: "none" }}>
-        <Fancybox
-          options={{
-            Carousel: {
-              infinite: true,
-            },
-            Toolbar: {
-              display: {
-                left: ["infobar"],
-                middle: [],
-                right: ["slideshow", "thumbs", "close"],
-              },
-            },
-          }}
-        >
-          {images.map((img, index) => (
-            <a
-              key={index}
-              data-fancybox={`gallery-${public_id}`}
-              href={img.url}
-              data-caption={`${title} - ${text.imageLabel} ${index + 1}`}
-            >
-              <Image 
-                src={img.url} 
-                alt={`${title} ${index + 1}`}
-                width={1200}
-                height={800}
-                quality={90}
-              />
-            </a>
-          ))}
-        </Fancybox>
-      </div>
     </>
   );
 }
