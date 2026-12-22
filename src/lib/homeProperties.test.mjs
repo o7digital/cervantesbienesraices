@@ -6,6 +6,9 @@ import { fetchPropertyInventory } from "./easybrokerInventory.ts";
 test("the featured section includes every published Valle sale across pages and uses its selling price", async (t) => {
   const listing = {
     title: "Casa",
+    title_image_full: "cover.jpg",
+    title_image_thumb: "thumb.jpg",
+    bedrooms: 3, bathrooms: 2, parking_spaces: 1, construction_size: 160,
     location: "Avándaro, Valle de Bravo, Estado de México",
     operations: [
       { type: "rental", formatted_amount: "$10,000 MXN" },
@@ -33,9 +36,14 @@ test("the featured section includes every published Valle sale across pages and 
   const { content } = await fetchPropertyInventory(8, ["published"]);
   const { valleSales } = selectHomeProperties(content);
   assert.deepEqual(pages, ["1", "2"]);
-  assert.deepEqual(valleSales.map(({ id }) => id), [...first.map(({ public_id }) => public_id), "private-price"]);
-  assert.equal(valleSales[0].price, "$5,000,000 MXN");
-  assert.equal(valleSales.at(-1).price, undefined);
+  assert.deepEqual(valleSales.map(({ public_id }) => public_id), [...first.map(({ public_id }) => public_id), "private-price"]);
+  assert.deepEqual(valleSales[0], {
+    public_id: "0", title: listing.title, location: listing.location,
+    title_image_full: listing.title_image_full, title_image_thumb: listing.title_image_thumb,
+    bedrooms: 3, bathrooms: 2, parking_spaces: 1, construction_size: 160,
+    operations: [listing.operations[1]],
+  });
+  assert.deepEqual(valleSales.at(-1).operations, [{ type: "sale", formatted_amount: undefined }]);
 });
 
 test("an incomplete inventory is reported as a failure", async (t) => {

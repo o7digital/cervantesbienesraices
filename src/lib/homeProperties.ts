@@ -29,19 +29,30 @@ const propertyQuality = (property: Property) => {
 const propertyDate = (property: Property) =>
   new Date(property.updated_at || property.created_at || 0).getTime();
 
+function homeCard(property: Property, operations = property.operations) {
+  const { location } = property;
+  return {
+    public_id: property.public_id,
+    title: property.title || property.property_type || "Propiedad en venta",
+    location: typeof location === "string" ? location : [location?.name, location?.city, location?.state].filter(Boolean).join(", "),
+    title_image_full: property.title_image_full,
+    title_image_thumb: property.title_image_thumb,
+    bedrooms: property.bedrooms,
+    bathrooms: property.bathrooms,
+    parking_spaces: property.parking_spaces,
+    construction_size: property.construction_size,
+    operations: operations?.map(({ type, formatted_amount }) => ({
+      type, formatted_amount: property.show_prices === false ? undefined : formatted_amount,
+    })),
+  };
+}
+
 function recentProperties(properties: Property[]) {
   return properties
     .filter((property) => property.public_id && property.title && propertyQuality(property) >= 7)
     .sort((a, b) => propertyDate(b) - propertyDate(a) || propertyQuality(b) - propertyQuality(a))
     .slice(0, 6)
-    .map(({ public_id, title, location, title_image_full, title_image_thumb, operations,
-      show_prices, bedrooms, bathrooms, parking_spaces, construction_size }) => ({
-      public_id, title, location, title_image_full, title_image_thumb, bedrooms, bathrooms,
-      parking_spaces, construction_size,
-      operations: operations?.map(({ type, formatted_amount }) => ({
-        type, formatted_amount: show_prices === false ? undefined : formatted_amount,
-      })),
-    }));
+    .map((property) => homeCard(property));
 }
 
 function valleDeBravoSales(properties: Property[]) {
@@ -55,13 +66,7 @@ function valleDeBravoSales(properties: Property[]) {
     const sale = property.operations?.find((operation) => operation.type === "sale");
     if (!sale) return [];
     seen.add(public_id);
-    return [{
-      id: public_id,
-      title: property.title || property.property_type || "Propiedad en venta",
-      location: typeof location === "string" ? location : [location.name, city, location.state].filter(Boolean).join(", "),
-      image: property.title_image_full || property.title_image_thumb,
-      price: property.show_prices === false ? undefined : sale.formatted_amount,
-    }];
+    return [homeCard(property, [sale])];
   });
 }
 

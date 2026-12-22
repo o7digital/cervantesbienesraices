@@ -1,3 +1,4 @@
+import PropertyCard from "@/components/common/PropertyCard";
 import type { ValleSale } from "@/lib/homeProperties";
 import styles from "./ValleDeBravoSales.module.css";
 
@@ -5,20 +6,10 @@ const PREVIEW_COUNT = 3;
 
 function SaleCards({ sales }: { sales: ValleSale[] }) {
   return (
-    <ul className={styles.grid}>
-      {sales.map(({ id, title, location, image, price }) => (
-        <li key={id}>
-          <a className={styles.card} href={`/property/${encodeURIComponent(id)}`}>
-            {image && <img className={styles.photo} src={image} alt="" loading="lazy" width="600" height="400" />}
-            <div className={styles.info}>
-              <p className={styles.location}>{location}</p>
-              <h3>{title}</h3>
-              <div className={styles.price}>
-                <strong>{price || "Consultar precio"}</strong>
-                <i className="bi bi-arrow-up-right" aria-hidden="true" />
-              </div>
-            </div>
-          </a>
+    <ul className="row row-cols-1 row-cols-md-2 row-cols-xl-3 gy-4 list-unstyled mb-0">
+      {sales.map((property) => (
+        <li key={property.public_id} className="col">
+          <PropertyCard {...property} language="es" />
         </li>
       ))}
     </ul>
@@ -29,7 +20,7 @@ export default function ValleDeBravoSales({ sales }: { sales?: ValleSale[] | nul
   const remaining = sales?.slice(PREVIEW_COUNT) ?? [];
   return (
     <section id="propiedades-destacadas" className={styles.section} aria-labelledby="valle-sales-title">
-      <div className="container container-large">
+      <div className="container">
         <header className="title-one text-center mb-40">
           <h2 id="valle-sales-title">Propiedades Destacadas</h2>
           <p className="fs-22 mt-xs">
