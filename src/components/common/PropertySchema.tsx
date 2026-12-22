@@ -6,7 +6,7 @@ interface PropertySchemaProps {
     title: string
     description?: string
     operations?: Array<{ type: string; amount?: number; currency?: string; formatted_amount?: string; type_label?: string }>
-    location?: string | { name?: string; city?: string; state?: string; country?: string; street?: string }
+    location?: string | { name?: string; city?: string; state?: string; country?: string; street?: string; hide_exact_location?: boolean; show_exact_location?: boolean }
     bedrooms?: number
     bathrooms?: number
     building_size?: { size?: number; unit?: string }
@@ -29,7 +29,7 @@ export default function PropertySchema({ property }: PropertySchemaProps) {
     typeof property.location === "string"
       ? property.location
       : [
-          property.location?.street,
+          property.location?.hide_exact_location || property.location?.show_exact_location === false ? undefined : property.location?.street,
           property.location?.city,
           property.location?.state,
           property.location?.country,
@@ -78,7 +78,7 @@ export default function PropertySchema({ property }: PropertySchemaProps) {
     <Script
       id="property-schema"
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(cleanSchema) }}
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(cleanSchema).replace(/</g, "\\u003c") }}
     />
   )
 }

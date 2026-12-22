@@ -1,10 +1,17 @@
 ---
 import AstroLayout from "../../layouts/AstroLayout.astro";
-import Page, { generateMetadata } from "../../app/property/[id]/page";
+import ImageGallery from "@/components/common/ImageGallery";
+import Page, { fetchProperty, propertyMetadata } from "../../app/property/[id]/page";
 import { getSeo, metadataToSeo, SITE_URL } from "@/data/seo";
 
 const params = { id: Astro.params.id ?? "" };
-const metadata = await generateMetadata({ params });
+let unavailable = false;
+const property = await fetchProperty(params.id).catch(() => {
+  unavailable = true;
+  return null;
+});
+if (!property) Astro.response.status = unavailable ? 503 : 404;
+const metadata = propertyMetadata(property);
 const seo = metadataToSeo(metadata, {
   ...getSeo("/listing_06"),
   title: "Propiedad en venta o renta | Cervantes Bienes Raíces",
@@ -13,5 +20,18 @@ const seo = metadataToSeo(metadata, {
 ---
 
 <AstroLayout {...seo}>
-  <Page params={params} />
+  {property ? (
+    <Page property={property}>
+      {property.property_images?.length ? (
+        <ImageGallery images={property.property_images} title={property.title} client:visible />
+      ) : (
+        <div class="property-detail-empty">Sin imágenes disponibles.</div>
+      )}
+    </Page>
+  ) : (
+    <main class="container py-5">
+      <h1>{unavailable ? "La ficha no está disponible en este momento." : "Propiedad no encontrada"}</h1>
+      <a href="/#propiedades-destacadas">Volver a las propiedades destacadas</a>
+    </main>
+  )}
 </AstroLayout>

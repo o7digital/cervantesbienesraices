@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
 import HeaderFive from "@/layouts/headers/HeaderFive";
 import FooterThree from "@/layouts/footers/FooterThree";
-import ImageGallery from "@/components/common/ImageGallery";
 import PropertySchema from "@/components/common/PropertySchema";
 
 const BASE_URL = "https://www.cervantesbienesraices.com";
@@ -16,6 +15,8 @@ type Property = {
   location?: {
     name?: string;
     street?: string;
+    hide_exact_location?: boolean;
+    show_exact_location?: boolean;
     exterior_number?: string;
     interior_number?: string;
     city?: string;
@@ -34,30 +35,30 @@ type Property = {
   show_prices?: boolean;
 };
 
-async function fetchProperty(id: string): Promise<Property | null> {
+export async function fetchProperty(id: string): Promise<Property | null> {
   const apiKey = process.env.EB_API_KEY;
-  if (!apiKey) return null;
-
-  try {
-    const response = await fetch(`${EB_API_URL}/${id}`, {
-      headers: {
-        accept: "application/json",
-        "X-Authorization": apiKey,
-      },
-      next: { revalidate: 900 },
-    });
-
-    if (!response.ok) return null;
-    const data = await response.json();
-    return (data?.property as Property) || (data as Property);
-  } catch {
-    return null;
+  if (!apiKey) throw new Error("EasyBroker no disponible");
+  const response = await fetch(`${EB_API_URL}/${encodeURIComponent(id)}`, {
+    headers: { accept: "application/json", "X-Authorization": apiKey },
+    signal: AbortSignal.timeout(8000),
+  });
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error("Error al consultar EasyBroker");
+  const data = await response.json();
+  const property = data.property ?? data;
+  if (typeof property.lot_size === "number") {
+    property.lot_size = { size: property.lot_size, unit: "m²" };
   }
+  return property;
 }
 
 function buildLocationLabel(property: Property): string {
   if (!property?.location) return "Ubicación no disponible";
   if (typeof property.location === "string") return property.location;
+
+  if (property.location.hide_exact_location || property.location.show_exact_location === false) {
+    return property.location.name || "Ubicación no disponible";
+  }
 
   const parts = [
     property.location?.name,
@@ -72,17 +73,18 @@ function buildLocationLabel(property: Property): string {
   return parts.length ? parts.join(", ") : "Ubicación no disponible";
 }
 
-function buildPriceLabel(property: Property): string {
-  const op = property.operations?.[0];
+function buildPriceLabel(property: Property, op?: NonNullable<Property["operations"]>[number]): string {
+  if (property.show_prices === false) return "Consultar precio";
   return op?.formatted_amount || (op?.amount ? `${op.amount} ${op.currency || "MXN"}` : "Precio no disponible");
 }
 
-function buildOperationLabel(property: Property): string {
-  const operation = property.operations?.[0];
+function buildOperationLabel(operation?: NonNullable<Property["operations"]>[number]): string {
   const type = operation?.type_label || operation?.type || "";
   const normalized = type.toLowerCase();
   if (normalized === "sale" || normalized === "venta") return "En venta";
   if (normalized === "rent" || normalized === "renta") return "En renta";
+  if (normalized === "rental") return "En renta";
+  if (normalized === "temporary_rental") return "En renta temporal";
   return type || "Disponible";
 }
 
@@ -97,8 +99,7 @@ function truncate(text?: string, max = 160): string | undefined {
   return `${text.slice(0, max).trimEnd()}…`;
 }
 
-export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
-  const property = await fetchProperty(params.id);
+export function propertyMetadata(property: Property | null): Metadata {
 
   if (!property) {
     return {
@@ -107,7 +108,7 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
     };
   }
 
-  const canonical = `${BASE_URL}/property/${property.public_id || params.id}`;
+  const canonical = `${BASE_URL}/property/${property.public_id}`;
   const description = truncate(property.description) || "Propiedad en venta o renta en México.";
   const ogImage = property.property_images?.[0]?.url || "/images/assets/ogg.png";
 
@@ -118,10 +119,10 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
       canonical,
       languages: {
         "es-MX": canonical,
-        "en-US": `${BASE_URL}/en/property/${property.public_id || params.id}`,
-        "fr-FR": `${BASE_URL}/fr/property/${property.public_id || params.id}`,
-        "it-IT": `${BASE_URL}/it/property/${property.public_id || params.id}`,
-        "de-DE": `${BASE_URL}/de/property/${property.public_id || params.id}`,
+        "en-US": `${BASE_URL}/en/property/${property.public_id}`,
+        "fr-FR": `${BASE_URL}/fr/property/${property.public_id}`,
+        "it-IT": `${BASE_URL}/it/property/${property.public_id}`,
+        "de-DE": `${BASE_URL}/de/property/${property.public_id}`,
       },
     },
     openGraph: {
@@ -140,15 +141,11 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
   };
 }
 
-export default async function PropertyDetailPage({ params }: { params: { id: string } }) {
-  const property = await fetchProperty(params.id);
-  if (!property) {
-    notFound();
-  }
+export default function PropertyDetailPage({ property, children }: { property: Property; children?: ReactNode }) {
 
   const locationLabel = buildLocationLabel(property);
-  const priceLabel = buildPriceLabel(property);
-  const operationLabel = buildOperationLabel(property);
+  const operations = property.operations?.length ? property.operations : [undefined];
+  const operationLabel = operations.map(buildOperationLabel).join(" / ");
   const areaSize = property.building_size?.size || property.construction_size;
   const areaUnit = property.building_size?.unit || "m2";
   const featureItems = [
@@ -175,16 +172,16 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
               </p>
             </div>
             <div className="property-detail-price">
-              <span>Precio</span>
-              <strong>{priceLabel}</strong>
+              {operations.map((operation, index) => (
+                <div key={index}>
+                  <span>{operations.length === 1 ? "Precio" : buildOperationLabel(operation)}</span>
+                  <strong>{buildPriceLabel(property, operation)}</strong>
+                </div>
+              ))}
             </div>
           </div>
 
-          {property.property_images?.length ? (
-            <ImageGallery images={property.property_images} title={property.title} />
-          ) : (
-            <div className="property-detail-empty">Sin imagenes disponibles.</div>
-          )}
+          {children}
 
           <div className="property-detail-content">
             <section className="property-detail-main">
