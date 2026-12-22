@@ -23,7 +23,7 @@ function MessageBubble({ role, content }: Message) {
 }
 
 export default function OliviaChat() {
-  const [language, setLanguage] = useState<Language>('es')
+  const [language, setLanguage] = useState<Language | null>(null)
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState('')
   const [consent, setConsent] = useState('')
@@ -41,11 +41,11 @@ export default function OliviaChat() {
   const closeButton = useRef<HTMLButtonElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const log = useRef<HTMLDivElement>(null)
-  const copy = oliviaCopy[language]
+  const copy = oliviaCopy[language ?? 'es']
 
   useEffect(() => {
     const locale = window.location.pathname.split('/')[1]
-    if (Object.hasOwn(oliviaCopy, locale)) setLanguage(locale as Language)
+    setLanguage(Object.hasOwn(oliviaCopy, locale) ? locale as Language : 'es')
     try { setConsent(localStorage.getItem(consentKey) || '') } catch { /* Session-only consent. */ }
   }, [])
 
@@ -153,6 +153,8 @@ export default function OliviaChat() {
     if (!propertyId || !title) return '/contact#contact-form'
     return '/contact?' + new URLSearchParams({ propertyId, property: title, sourcePath: window.location.pathname }) + '#contact-form'
   }
+
+  if (!language) return null
 
   return (
     <div className={styles.widget}>
