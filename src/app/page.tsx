@@ -1,3 +1,4 @@
+import type { HomeProperties } from "@/lib/homeProperties";
 import { withCms } from "@/components/studio/SiteContent";
 import HomeEight from "@/components/homes/home-eight";
 import Wrapper from "@/layouts/Wrapper";
@@ -42,10 +43,10 @@ export const metadata: Metadata = {
   },
 };
 
-const index = () => {
+const index = ({ initialListings }: { initialListings?: HomeProperties }) => {
   return (
     <Wrapper>
-      <HomeEight />
+      <HomeEight initialListings={initialListings} />
     </Wrapper>
   )
 }

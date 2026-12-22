@@ -3,10 +3,20 @@ import AstroLayout from "../layouts/AstroLayout.astro";
 import SiteChrome from "../components/astro/SiteChrome";
 import Page from "../app/page";
 import { getSeo } from "@/data/seo";
+import { fetchPropertyInventory } from "@/lib/easybrokerInventory";
+import { selectHomeProperties } from "@/lib/homeProperties";
 const seo = getSeo("/");
+let initialListings;
+try {
+  const { content } = await fetchPropertyInventory(50, ["published"]);
+  initialListings = selectHomeProperties(content);
+} catch {
+  // The homepage can still render and retry the catalog in the browser.
+  console.warn("No se pudo cargar el catálogo de la página de inicio.");
+}
 ---
 
 <AstroLayout {...seo}>
-  <Page cmsContent={Astro.locals.cms} client:load />
+  <Page initialListings={initialListings} cmsContent={Astro.locals.cms} client:load />
   {!Astro.locals.cms?.editing && <SiteChrome client:load />}
 </AstroLayout>

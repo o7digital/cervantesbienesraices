@@ -1,7 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { callNextApiHandler } from "@/lib/astroApiAdapter";
+import { fetchPropertyPage, fetchPropertyInventory } from "@/lib/easybrokerInventory";
 
-const EASY_BROKER_URL = "https://api.easybroker.com/v1/properties";
 const MAX_LIMIT = 50;
 
 // Normaliza texto para comparaciones robustas (acentos/mayúsculas/espacios)
@@ -164,24 +164,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const statusParam = (req.query.status as string | undefined) || (req.query.publication_status as string | undefined);
     const ebStatuses = parseStatusesParam(statusParam);
     const limit = Number.isFinite(limitParam) && limitParam > 0 ? Math.min(limitParam, MAX_LIMIT) : MAX_LIMIT;
-    const headers = {
-      accept: "application/json",
-      "X-Authorization": process.env.EB_API_KEY!, // usamos la API Key guardada en .env.local
-    };
-
     // Si el cliente solicita una página concreta, devolvemos esa página únicamente.
     if (Number.isFinite(pageParam) && pageParam > 0) {
-      const statusQs = ebStatuses.length > 0 
-        ? ebStatuses.map((s) => `search[statuses][]=${encodeURIComponent(s)}`).join("&")
-        : "";
-      const url = `${EASY_BROKER_URL}?page=${pageParam}&limit=${limit}${statusQs ? `&${statusQs}` : ""}`;
-      const response = await fetch(url, { headers });
-
-      if (!response.ok) {
-        throw new Error("Error al consultar EasyBroker");
-      }
-
-      const pageData = await response.json();
+      const pageData = await fetchPropertyPage(pageParam, limit, ebStatuses);
 
       if (Array.isArray(pageData?.content)) {
         // EasyBroker a déjà filtré selon le statut demandé
@@ -214,35 +199,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     // Por defecto, agregamos todas las páginas disponibles (hasta agotar next_page).
-    let page = 1;
-    const allContent: any[] = [];
-    let lastPagination: any = null;
-
-    while (true) {
-      const statusQs = ebStatuses.length > 0
-        ? ebStatuses.map((s) => `search[statuses][]=${encodeURIComponent(s)}`).join("&")
-        : "";
-      const url = `${EASY_BROKER_URL}?page=${page}&limit=${limit}${statusQs ? `&${statusQs}` : ""}`;
-      const response = await fetch(url, { headers });
-
-      if (!response.ok) {
-        throw new Error("Error al consultar EasyBroker");
-      }
-
-      const data = await response.json();
-      if (Array.isArray(data.content)) {
-        allContent.push(...data.content);
-      }
-
-      lastPagination = data.pagination ?? null;
-
-      const nextPage = data.pagination?.next_page;
-      if (!nextPage || nextPage === page) {
-        break;
-      }
-
-      page = nextPage;
-    }
+    const { content: allContent, pagination: lastPagination } = await fetchPropertyInventory(limit, ebStatuses);
 
     // EasyBroker a déjà filtré selon le statut demandé
     const resultContent = sortNewestFirst(allContent);

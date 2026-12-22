@@ -14,7 +14,29 @@ import FooterThree from "@/layouts/footers/FooterThree";
 import Feedback from "./Feedback";
 import OrganizationSchema from "@/components/common/OrganizationSchema";
 
-const HomeEight = () => {
+import { useEffect, useState } from "react";
+import { selectHomeProperties, type HomeProperties } from "@/lib/homeProperties";
+import ValleDeBravoSales from "./ValleDeBravoSales";
+
+const HomeEight = ({ initialListings }: { initialListings?: HomeProperties }) => {
+  const [listings, setListings] = useState<HomeProperties | null | undefined>(initialListings);
+  useEffect(() => {
+    if (initialListings) return;
+    const controller = new AbortController();
+    async function loadListings() {
+      try {
+        const response = await fetch("/api/properties?status=published", { signal: controller.signal });
+        if (!response.ok) throw new Error("Catálogo no disponible");
+        const data = await response.json();
+        setListings(selectHomeProperties(data.content));
+      } catch {
+        if (!controller.signal.aborted) setListings(null);
+      }
+    }
+    void loadListings();
+    return () => controller.abort();
+  }, [initialListings]);
+
   return (
     <div className="main-page-wrapper">
       {/* SEO: Schema.org Organization */}
@@ -24,12 +46,14 @@ const HomeEight = () => {
       <Hero />
       <CmsEditorialVideo field="components.homes.home-eight.editorialVideo" />
 
+      <ValleDeBravoSales sales={listings ? listings.valleSales : listings} />
+
       {/* 🔥 Bloques añadidos */}
       <AboutSection />
       <ConsultoriaSection />
 
       <BLockFeatureOne />
-      <PropertyListingOne />
+      <PropertyListingOne properties={listings?.recent ?? []} />
       <FancyBannerOne />
       <BLockFeatureTwo />   {/* 👈 Mantiene el bloque de Servicios original */}
       <MortgageCredit />
