@@ -64,6 +64,9 @@ const absoluteImage = image.startsWith("http")
   </head>
   <body>
     <slot />
+    <script>
+      import "bootstrap";
+    </script>
     {!editing && <a href="/admin" class="studio-request-link">Request Access Full Admin</a>}
     {!editing && <Fragment>
     <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=AW-17929897758"></script>

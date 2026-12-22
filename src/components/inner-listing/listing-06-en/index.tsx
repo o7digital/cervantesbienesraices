@@ -6,7 +6,7 @@ import ListingSixAreaEn from "./ListingSixAreaEn";
 const ListingSixEn = () => {
   return (
     <div className="main-page-wrapper">
-      <HeaderFive style="dark" />
+      <HeaderFive />
       <Suspense fallback={<div>Loading...</div>}>
         <ListingSixAreaEn />
       </Suspense>

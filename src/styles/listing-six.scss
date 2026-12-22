@@ -96,11 +96,10 @@
 
 .property-detail-shell > astro-island > .theme-main-menu {
   position: relative;
-  background: #fff;
-  border-bottom: 1px solid #e7e7df;
-
   .gap-one { padding-block: 10px; }
-  .top-header > div > .logo img { width: 76px; height: auto; }
+  @media (min-width: 576px) {
+    .top-header > div > .logo img { width: 76px; height: auto; }
+  }
 }
 
 .property-detail-page {
@@ -250,15 +249,6 @@
 }
 
 @media (max-width: 575px) {
-  .property-detail-shell > astro-island > .theme-main-menu {
-    .gap-one { padding-inline: 10px; }
-    .top-header > div > .logo img { width: 50px; }
-    .right-widget { margin-right: 8px !important; }
-    .right-widget .gap-2 { gap: 4px !important; font-size: 12px; }
-    .right-widget .me-3 { margin-right: 8px !important; }
-    .btn-one { min-width: 0; padding-inline: 8px; }
-  }
-
   .property-detail-contact { width: 100%; }
 }
 

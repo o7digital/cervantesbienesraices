@@ -7,7 +7,7 @@ function CatalogShell({ footer: Footer, children }: { footer: ComponentType; chi
   return (
     <Wrapper>
       <div className="main-page-wrapper">
-        <HeaderFive style="dark" />
+        <HeaderFive />
         {children}
         <Footer />
       </div>

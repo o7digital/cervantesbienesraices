@@ -23,7 +23,7 @@ const seo = metadataToSeo(metadata, {
 <AstroLayout {...seo}>
   {property ? (
     <div class="main-page-wrapper property-detail-shell">
-      <HeaderFive style="dark" client:load />
+      <HeaderFive client:load />
       <Page property={property}>
         <ImageGallery
           images={(property.property_images ?? []).filter(image => image?.url).map(({ url, title }) => ({ url, title }))}
@@ -39,8 +39,3 @@ const seo = metadataToSeo(metadata, {
     </main>
   )}
 </AstroLayout>
-
-<script>
-  import "bootstrap/js/dist/collapse";
-  import "bootstrap/js/dist/modal";
-</script>

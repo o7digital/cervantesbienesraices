@@ -6,7 +6,7 @@ import ContactArea from './ContactArea'
 const Contact = ({ children }: PropsWithChildren) => {
    return (
       <>
-         <HeaderFive style="dark" />
+         <HeaderFive />
          <ContactArea>{children}</ContactArea>
          <FooterFour />
       </>

@@ -13,7 +13,7 @@ export const metadata = {
   return (
     <Wrapper>
       <div className="main-page-wrapper inner-page-shell">
-        <HeaderFive style="dark" />
+        <HeaderFive />
         <ServicesContent
           id="servicios"
           title="Servicios"

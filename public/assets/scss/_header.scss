@@ -210,6 +210,26 @@
         }
     }
 }
+.theme-main-menu.menu-style-seven {
+    background: #000;
+
+    .navbar-toggler { background: transparent; border: 1px solid #999; }
+    .right-widget .btn-one:hover,
+    .right-widget .btn-one:focus-visible { color: #fff; border-color: #fff; }
+    :is(a, button):focus-visible { outline: 2px solid #ff9b67; outline-offset: 3px; }
+}
+
+@media (max-width: 575px) {
+  .theme-main-menu.menu-style-seven {
+    .gap-one { padding: 10px; }
+    .top-header > div > .logo img { width: 50px; height: auto; }
+    .right-widget { margin-right: 8px !important; }
+    .right-widget .gap-2 { gap: 4px !important; font-size: 12px; }
+    .right-widget .me-3 { margin-right: 8px !important; }
+    .btn-one { min-width: 0; padding-inline: 8px; }
+  }
+}
+
 // Dropdown
 .navbar .dropdown-menu .dropdown-item {
     text-transform: capitalize;
