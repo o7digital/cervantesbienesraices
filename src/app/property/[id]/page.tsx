@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import HeaderFive from "@/layouts/headers/HeaderFive";
 import FooterThree from "@/layouts/footers/FooterThree";
 import PropertySchema from "@/components/common/PropertySchema";
 
@@ -30,7 +29,7 @@ type Property = {
   construction_size?: number;
   lot_size?: { size?: number; unit?: string };
   property_type?: string;
-  property_images?: Array<{ url: string }>;
+  property_images?: Array<{ url: string; title?: string }>;
   updated_at?: string;
   show_prices?: boolean;
 };
@@ -88,9 +87,9 @@ function buildOperationLabel(operation?: NonNullable<Property["operations"]>[num
   return type || "Disponible";
 }
 
-function formatArea(size?: number, unit = "m2") {
-  if (!size) return "N/D";
-  return `${size.toLocaleString("es-MX")} ${unit}`;
+function formatArea(size?: number, unit = "m²") {
+  if (!size) return undefined;
+  return `${size.toLocaleString("es-MX")} ${unit === "m2" ? "m²" : unit}`;
 }
 
 function truncate(text?: string, max = 160): string | undefined {
@@ -146,82 +145,76 @@ export default function PropertyDetailPage({ property, children }: { property: P
   const locationLabel = buildLocationLabel(property);
   const operations = property.operations?.length ? property.operations : [undefined];
   const operationLabel = operations.map(buildOperationLabel).join(" / ");
-  const areaSize = property.building_size?.size || property.construction_size;
-  const areaUnit = property.building_size?.unit || "m2";
-  const featureItems = [
-    { icon: "fa-bed", label: "Recamaras", value: property.bedrooms ?? "N/D" },
-    { icon: "fa-bath", label: "Banos", value: property.bathrooms ?? "N/D" },
-    { icon: "fa-car", label: "Estacionamientos", value: property.parking_spaces ?? "N/D" },
-    { icon: "fa-ruler-combined", label: "Construccion", value: formatArea(areaSize, areaUnit) },
-    { icon: "fa-vector-square", label: "Terreno", value: formatArea(property.lot_size?.size, property.lot_size?.unit || "m2") },
-    { icon: "fa-house", label: "Tipo", value: property.property_type || "N/D" },
-  ];
+  const features = [
+    { icon: "fa-bed", label: "Recámaras", value: property.bedrooms },
+    { icon: "fa-bath", label: "Baños", value: property.bathrooms },
+    { icon: "fa-car", label: "Estacionamientos", value: property.parking_spaces },
+    { icon: "fa-ruler-combined", label: "Construcción", value: formatArea(property.building_size?.size || property.construction_size, property.building_size?.unit) },
+    { icon: "fa-vector-square", label: "Terreno", value: formatArea(property.lot_size?.size, property.lot_size?.unit) },
+  ].filter((feature) => feature.value != null);
+  const contactParams = new URLSearchParams({
+    property: property.title,
+    propertyId: property.public_id,
+    sourcePath: `/property/${property.public_id}`,
+  });
 
   return (
-    <div className="main-page-wrapper">
-      <HeaderFive />
-      <main className="property-detail-page pt-160 lg-pt-130 pb-120">
+    <>
+      <main className="property-detail-page">
         <div className="container">
-          <div className="property-detail-hero">
-            <div>
-              <span className="property-detail-status">{operationLabel}</span>
+          <a className="property-detail-back" href="/listing_06">
+            <i aria-hidden="true" className="fa-solid fa-arrow-left" /> Todas las propiedades
+          </a>
+          <article className="property-detail-layout">
+            <header className="property-detail-title">
+              <div className="property-detail-meta">
+                <span className="property-detail-status">{operationLabel}</span>
+                {property.property_type && <span>{property.property_type}</span>}
+                <span>{property.public_id}</span>
+              </div>
               <h1>{property.title}</h1>
               <p className="property-detail-location">
-                <i className="fa-solid fa-location-dot"></i>
-                {locationLabel}
+                <i aria-hidden="true" className="fa-solid fa-location-dot" /> {locationLabel}
               </p>
-            </div>
-            <div className="property-detail-price">
-              {operations.map((operation, index) => (
-                <div key={index}>
-                  <span>{operations.length === 1 ? "Precio" : buildOperationLabel(operation)}</span>
-                  <strong>{buildPriceLabel(property, operation)}</strong>
-                </div>
-              ))}
-            </div>
-          </div>
+            </header>
 
-          {children}
+            <div className="property-detail-media">{children}</div>
 
-          <div className="property-detail-content">
-            <section className="property-detail-main">
-              <div className="property-detail-panel">
-                <h2>Descripcion</h2>
-                <p>{property.description || "Sin descripcion disponible."}</p>
-              </div>
-            </section>
-
-            <aside className="property-detail-sidebar">
-              <div className="property-detail-panel">
-                <h2>Caracteristicas</h2>
-                <div className="property-detail-features">
-                  {featureItems.map((item) => (
-                    <div className="property-detail-feature" key={item.label}>
-                      <i className={`fa-solid ${item.icon}`}></i>
-                      <div>
-                        <span>{item.label}</span>
-                        <strong>{item.value}</strong>
-                      </div>
+            <div className="property-detail-offer">
+              <dl className="property-detail-prices">
+                {operations.map((operation, index) => (
+                  <div key={index}>
+                    <dt>{operations.length === 1 ? "Precio" : buildOperationLabel(operation)}</dt>
+                    <dd>{buildPriceLabel(property, operation)}</dd>
+                  </div>
+                ))}
+              </dl>
+              {features.length > 0 && (
+                <dl className="property-detail-features" aria-label="Características">
+                  {features.map(({ icon, label, value }) => (
+                    <div key={label}>
+                      <dt><i aria-hidden="true" className={`fa-solid ${icon}`} />{label}</dt>
+                      <dd>{value}</dd>
                     </div>
                   ))}
-                </div>
-              </div>
-
-              <a
-                className="property-detail-contact"
-                href={`/contact?property=${encodeURIComponent(property.title)}&propertyId=${encodeURIComponent(
-                  property.public_id
-                )}&sourcePath=${encodeURIComponent(`/property/${property.public_id}`)}#contact-form`}
-              >
-                Contactar por esta propiedad
-                <i className="fa-solid fa-envelope"></i>
+                </dl>
+              )}
+              <a className="property-detail-contact" href={`/contact?${contactParams}#contact-form`}>
+                <i aria-hidden="true" className="fa-regular fa-envelope" /> Contactar por esta propiedad
               </a>
-            </aside>
-          </div>
+            </div>
+
+            {property.description && (
+              <section className="property-detail-description">
+                <h2>Descripción</h2>
+                <p>{property.description}</p>
+              </section>
+            )}
+          </article>
         </div>
       </main>
       <FooterThree />
       <PropertySchema property={property} />
-    </div>
+    </>
   );
 }

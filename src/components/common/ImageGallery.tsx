@@ -1,81 +1,79 @@
 "use client";
 
-import Image from "next/image";
-import Fancybox from "@/components/common/Fancybox";
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
+import "@fancyapps/ui/dist/fancybox/fancybox.css";
 import styles from "./ImageGallery.module.css";
 
 interface ImageGalleryProps {
-  images: Array<{
-    url: string;
-    title?: string;
-  }>;
+  images: Array<{ url: string; title?: string }>;
   title?: string;
 }
 
 export default function ImageGallery({ images, title }: ImageGalleryProps) {
-  const [imageErrors, setImageErrors] = useState<Set<number>>(new Set());
-
-  if (!images || images.length === 0) {
-    return (
-      <div className="text-center py-5">
-        <p className="fs-20 opacity-75">Sin imágenes disponibles.</p>
-      </div>
-    );
+  const [failed, setFailed] = useState<string[]>([]);
+  function excludePhoto(url: string) {
+    setFailed(previous => previous.includes(url) ? previous : [...previous, url]);
   }
 
-  const handleImageError = (index: number) => {
-    setImageErrors((prev) => new Set(prev).add(index));
-  };
+  const photos = images.filter(({ url }) => url && !failed.includes(url));
 
+  if (!photos.length) {
+    return <p className={styles.empty}>Sin imágenes disponibles.</p>;
+  }
+
+  async function openPhoto(event: MouseEvent<HTMLAnchorElement>, index: number) {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const trigger = event.currentTarget;
+    try {
+      const { Fancybox } = await import("@fancyapps/ui");
+      if (Fancybox.getInstance()) return;
+      Fancybox.show(photos.map(({ url }) => ({ src: url, type: "image" })), {
+        startIndex: index,
+        triggerEl: trigger,
+        Toolbar: { display: { left: ["infobar"], middle: [], right: ["thumbs", "close"] } },
+      });
+    } catch {
+      window.location.assign(trigger.href);
+    }
+  }
+
+  const preview = photos.slice(0, 4);
+  const galleryLabel = photos.length === 1 ? "Ampliar foto" : `Ver las ${photos.length} fotos`;
   return (
-    <section className="media-gallery mb-60">
-      <div className="row g-3">
-        <Fancybox
-          options={{
-            Carousel: {
-              infinite: true,
-            },
-            Toolbar: {
-              display: {
-                left: ["infobar"],
-                middle: [],
-                right: ["slideshow", "thumbs", "close"],
-              },
-            },
-          }}
-        >
-          {images.map((img, index) => {
-            const hasError = imageErrors.has(index);
-
-            if (hasError) return null;
-
-            return (
-              <div key={index} className="col-lg-4 col-md-6 col-sm-12">
-                <a
-                  data-fancybox="property-gallery"
-                  href={img.url}
-                  className={styles.galleryItem}
-                >
-                  <Image
-                    src={img.url}
-                    alt={title ? `${title} - Imagen ${index + 1}` : `Imagen ${index + 1}`}
-                    className={styles.galleryImage}
-                    width={600}
-                    height={400}
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                    quality={85}
-                    onError={() => handleImageError(index)}
-                  />
-                  <div className={styles.overlayHover}>
-                    <i className={`fa-solid fa-magnifying-glass-plus ${styles.zoomIcon}`}></i>
-                  </div>
-                </a>
-              </div>
-            );
-          })}
-        </Fancybox>
+    <section aria-label="Fotos de la propiedad">
+      <div className={styles.grid} style={{ gridTemplateColumns: `repeat(${Math.max(1, preview.length - 1)}, minmax(0, 1fr))` }}>
+        {preview.map((photo, index) => (
+          <a
+            key={photo.url}
+            className={index === 0 ? styles.cover : styles.tile}
+            href={photo.url}
+            onClick={event => openPhoto(event, index)}
+            aria-label={index === 0 ? galleryLabel : `Ampliar foto ${index + 1}`}
+          >
+            <img
+              src={photo.url}
+              alt={photo.title || `${title || "Propiedad"} · Foto ${index + 1}`}
+              ref={img => {
+                if (img?.complete && img.naturalWidth === 0) excludePhoto(photo.url);
+              }}
+              onError={() => excludePhoto(photo.url)}
+            />
+            {index === 0 && (
+              <span className={styles.viewAll}>
+                <i className="fa-solid fa-images" aria-hidden="true" /> {galleryLabel}
+              </span>
+            )}
+          </a>
+        ))}
       </div>
+      {photos.length > preview.length && (
+        <noscript>
+          {photos.slice(preview.length).map((photo, index) => (
+            <a key={photo.url} className="me-3" href={photo.url}>Foto {preview.length + index + 1}</a>
+          ))}
+        </noscript>
+      )}
     </section>
   );
 }

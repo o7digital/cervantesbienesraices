@@ -1,5 +1,6 @@
 ---
 import AstroLayout from "../../layouts/AstroLayout.astro";
+import HeaderFive from "@/layouts/headers/HeaderFive";
 import ImageGallery from "@/components/common/ImageGallery";
 import Page, { fetchProperty, propertyMetadata } from "../../app/property/[id]/page";
 import { getSeo, metadataToSeo, SITE_URL } from "@/data/seo";
@@ -21,13 +22,16 @@ const seo = metadataToSeo(metadata, {
 
 <AstroLayout {...seo}>
   {property ? (
-    <Page property={property}>
-      {property.property_images?.length ? (
-        <ImageGallery images={property.property_images} title={property.title} client:visible />
-      ) : (
-        <div class="property-detail-empty">Sin imágenes disponibles.</div>
-      )}
-    </Page>
+    <div class="main-page-wrapper property-detail-shell">
+      <HeaderFive style="dark" client:load />
+      <Page property={property}>
+        <ImageGallery
+          images={(property.property_images ?? []).filter(image => image?.url).map(({ url, title }) => ({ url, title }))}
+          title={property.title}
+          client:load
+        />
+      </Page>
+    </div>
   ) : (
     <main class="container py-5">
       <h1>{unavailable ? "La ficha no está disponible en este momento." : "Propiedad no encontrada"}</h1>
@@ -35,3 +39,8 @@ const seo = metadataToSeo(metadata, {
     </main>
   )}
 </AstroLayout>
+
+<script>
+  import "bootstrap/js/dist/collapse";
+  import "bootstrap/js/dist/modal";
+</script>
