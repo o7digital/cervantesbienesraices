@@ -47,13 +47,13 @@ const HeroDe = () => {
     <div className="hero-banner-eight z-1 pt-250 xl-pt-200 pb-250 xl-pb-150 lg-pb-100 position-relative">
       <Slider {...(sliderSettings as any)} className="hero-slider-one m0">
         <div className="item m0">
-          <CmsBackground field="components.homes.home-eight-de.HeroDe.background.1" src="/assets/images/media/img_26.jpg" className="hero-img" />
+          <CmsBackground field="components.homes.home-eight-de.HeroDe.background.1" src="/assets/images/media/patio-posada.webp" className="hero-img" />
         </div>
         <div className="item m0">
-          <CmsBackground field="components.homes.home-eight-de.HeroDe.background.2" src="/assets/images/media/img_27.jpg" className="hero-img" />
+          <CmsBackground field="components.homes.home-eight-de.HeroDe.background.2" src="/assets/images/media/lago-invierno.webp" className="hero-img" />
         </div>
         <div className="item m0">
-          <CmsBackground field="components.homes.home-eight-de.HeroDe.background.3" src="/assets/images/media/img_28.jpg" className="hero-img" />
+          <CmsBackground field="components.homes.home-eight-de.HeroDe.background.3" src="/assets/images/media/mesa-de-diciembre.webp" className="hero-img" />
         </div>
       </Slider>
       <div className="container position-relative">

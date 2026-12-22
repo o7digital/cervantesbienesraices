@@ -45,9 +45,13 @@
       border-radius: 14px; // botón "Buscar" un poco más redondo
     }
   }
-  // Permitir slider de fondo como en Home Three
-  background: none !important; // quita la imagen fija definida en _banner.scss
-  &::before { z-index: 0; } // asegura el degradado por encima del slider
+  background: #352a23;
+  &::before {
+    z-index: 0;
+    height: 100%;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(22, 18, 15, 0.38), rgba(22, 18, 15, 0.40) 48%, rgba(22, 18, 15, 0.16));
+  }
   .hero-slider-one {
     position: absolute;
     width: 100%;
@@ -64,7 +68,6 @@
       background-position: center;
       background-size: cover;
       background-repeat: no-repeat;
-      margin-top: -20px;
     }
     .slick-list, .slick-track, .item { height: 100%; }
     .item {
@@ -73,15 +76,36 @@
       opacity: 0;
       animation: home-eight-hero-fade 21s infinite;
     }
-    .item:nth-child(1) { animation-delay: 0s; }
-    .item:nth-child(2) { animation-delay: 7s; }
-    .item:nth-child(3) { animation-delay: 14s; }
+    .item:first-child {
+      opacity: 1;
+      animation: none;
+    }
+    .item:nth-child(2) { animation-delay: 6s; }
+    .item:nth-child(3) { animation-delay: 13s; }
+
+    @media (max-width: 767px) {
+      .hero-img {
+        max-height: 85svh;
+        &::after {
+          content: '';
+          position: absolute;
+          inset: 76% 0 0;
+          background: linear-gradient(transparent, #352a23);
+        }
+      }
+      .item:first-child .hero-img { background-position: 78% center; }
+      .item:nth-child(2) .hero-img { background-position: 84% center; }
+      .item:nth-child(3) .hero-img { background-position: 71% center; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .item { animation: none; }
+    }
   }
 }
 
 @keyframes home-eight-hero-fade {
-  0%, 28% { opacity: 1; }
-  33%, 100% { opacity: 0; }
+  0%, 46%, 100% { opacity: 0; }
+  5%, 40% { opacity: 1; }
 }
 
 .inner-page-shell {
