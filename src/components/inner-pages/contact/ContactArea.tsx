@@ -1,3 +1,4 @@
+import type { PropsWithChildren } from "react";
 import { CmsText } from "@/components/studio/SiteContent";
 import Link from "next/link"
 import Image from "next/image"
@@ -33,7 +34,7 @@ const address_data: DataType[] = [
    },
 ]
 
-const ContactArea = () => {
+const ContactArea = ({ children }: PropsWithChildren) => {
    return (
       <div className="contact-us border-top mt-130 xl-mt-100 pt-80 lg-pt-60">
          <div className="container">
@@ -71,7 +72,7 @@ const ContactArea = () => {
                <div className="row">
                   <div className="col-xxl-8 col-xl-9 col-lg-10 m-auto">
                      <div id="contact-form" className="form-style-one wow fadeInUp">
-                        <ContactForm />
+                        {children ?? <ContactForm />}
                      </div>
                   </div>
                </div>

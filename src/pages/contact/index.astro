@@ -1,12 +1,21 @@
 ---
 import AstroLayout from "../../layouts/AstroLayout.astro";
 import SiteChrome from "../../components/astro/SiteChrome";
+import { ContactFormIsland } from "@/components/forms/ContactForm";
 import Page from "../../app/contact/page";
 import { getSeo } from "@/data/seo";
 const seo = getSeo("/contact");
+const query = Astro.url.searchParams;
+const contactContext = {
+  propertyTitle: query.get("property")?.trim() || "",
+  propertyId: query.get("propertyId")?.trim() || "",
+  sourcePath: query.get("sourcePath")?.trim() || "",
+};
 ---
 
 <AstroLayout {...seo}>
-  <Page cmsContent={Astro.locals.cms} />
+  <Page cmsContent={Astro.locals.cms}>
+    <ContactFormIsland cmsContent={Astro.locals.cms} contactContext={contactContext} client:load />
+  </Page>
   {!Astro.locals.cms?.editing && <SiteChrome client:load />}
 </AstroLayout>

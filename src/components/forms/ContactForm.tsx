@@ -1,8 +1,8 @@
 "use client"
-import { CmsText } from "@/components/studio/SiteContent";
+import { CmsText, withCms } from "@/components/studio/SiteContent";
 import { useRef } from 'react';
 import { useSearchParams } from "next/navigation";
-import { toast } from 'react-toastify';
+import { toast, ToastContainer } from 'react-toastify';
 import * as yup from "yup";
 import { useForm } from "react-hook-form";
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -21,11 +21,19 @@ const schema = yup
    })
    .required();
 
-const ContactForm = () => {
+type ContactContext = {
+   propertyTitle: string;
+   propertyId: string;
+   sourcePath: string;
+};
+
+type ContactProps = { contactContext?: ContactContext };
+
+const ContactForm = ({ contactContext }: ContactProps) => {
    const searchParams = useSearchParams();
-   const propertyTitle = searchParams?.get("property")?.trim() || "";
-   const propertyId = searchParams?.get("propertyId")?.trim() || "";
-   const sourcePath = searchParams?.get("sourcePath")?.trim() || "";
+   const propertyTitle = contactContext?.propertyTitle ?? searchParams?.get("property")?.trim() ?? "";
+   const propertyId = contactContext?.propertyId ?? searchParams?.get("propertyId")?.trim() ?? "";
+   const sourcePath = contactContext?.sourcePath ?? searchParams?.get("sourcePath")?.trim() ?? "";
    const contextualMessage = propertyTitle
       ? `Hola, me interesa recibir más información sobre esta propiedad:\n- Propiedad: ${propertyTitle}${propertyId ? `\n- Referencia: ${propertyId}` : ""}${sourcePath ? `\n- Página: ${sourcePath}` : ""}\n\nGracias.`
       : "";
@@ -100,7 +108,7 @@ const ContactForm = () => {
             </div>
             <div className="col-12">
                <div className="input-group-meta form-group mb-35">
-                  <textarea {...register("message")} placeholder="Your message*"></textarea>
+                  <textarea {...register("message")} defaultValue={contextualMessage} placeholder="Your message*"></textarea>
                   <p className="form_error">{errors.message?.message}</p>
                </div>
             </div>
@@ -113,5 +121,14 @@ const ContactForm = () => {
       </form>
    )
 }
+
+export const ContactFormIsland = withCms(function ContactFormIsland(props: ContactProps) {
+   return (
+      <>
+         <ContactForm {...props} />
+         <ToastContainer position="top-center" />
+      </>
+   );
+});
 
 export default ContactForm

@@ -1,3 +1,4 @@
+import type { PropsWithChildren } from "react";
 import { withCms } from "@/components/studio/SiteContent";
 import type { Metadata } from "next";
 import Contact from "@/components/inner-pages/contact";
@@ -29,10 +30,10 @@ export const metadata: Metadata = {
   },
 };
 
-const index = () => {
+const index = ({ children }: PropsWithChildren) => {
   return (
     <Wrapper>
-      <Contact />
+      <Contact>{children}</Contact>
     </Wrapper>
   );
 };
