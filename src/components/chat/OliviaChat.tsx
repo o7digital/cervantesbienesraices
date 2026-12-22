@@ -1,254 +1,208 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
-import { usePathname } from 'next/navigation'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { LuArrowUp, LuChevronDown, LuMessageCircle, LuSparkles, LuX } from 'react-icons/lu'
+import CallbackForm, { type Lead } from './CallbackForm'
+import { oliviaCopy } from './oliviaCopy'
+import { clientCode, createWidgetSession } from './suitesMineWidget'
+import styles from './OliviaChat.module.css'
 
-function useOliviaFloatingTheme() {
-  useEffect(() => {
-    if (document.querySelector('script[data-olivia-floating-theme]')) return
-    const script = document.createElement('script')
-    script.src = 'https://olivia-ai.o7digital.com/olivia-floating-theme.js'
-    script.defer = true
-    script.dataset.oliviaFloatingTheme = 'true'
-    document.head.appendChild(script)
-  }, [])
-}
+type Language = keyof typeof oliviaCopy
+type Message = { role: 'assistant' | 'operator' | 'user'; content: string }
+const consentKey = `oliviaConsentAt:${clientCode}`
 
-const SITE_CODE = 'cervantesbienesraices'
-const LEAD_ENDPOINT = 'https://www.o7digital.com/api/o7-lead'
-const CHAT_ENDPOINT = 'https://olivia-ai.o7digital.com/api/olivia/chat'
-const CHANNEL_ENDPOINT = 'https://olivia-ai.o7digital.com/api/widget/conversations'
-const OFFLINE = false
-
-const COPY = {
-  es: {
-    title: 'Olivia AI', status: 'Asistente Cervantes Bienes Raices', online: 'En linea', teaser: 'Buscas propiedad?', open: 'Abrir chat', close: 'Cerrar chat',
-    welcome: 'Hola, soy Olivia AI. En que puedo ayudarte con tu busqueda inmobiliaria?',
-    leadIntro: 'Deja tus datos para que un asesor de Cervantes Bienes Raices pueda contactarte.',
-    firstName: 'Nombre', lastName: 'Apellido', email: 'Email', phone: 'Telefono', need: 'Necesidad', submitLead: 'Enviar datos',
-    leadThanks: 'Gracias. Tus datos fueron enviados y un asesor te contactara pronto.', placeholder: 'Escribe tu pregunta...', send: 'Enviar',
-    error: 'No pude enviar el mensaje. Intenta de nuevo o contacta directamente a Cervantes Bienes Raices.',
-  },
-  en: {
-    title: 'Olivia AI', status: 'Cervantes Real Estate Assistant', online: 'Online', teaser: 'Looking for property?', open: 'Open chat', close: 'Close chat',
-    welcome: 'Hello, I am Olivia AI. How can I help with your real estate search?',
-    leadIntro: 'Leave your details so a Cervantes Real Estate advisor can contact you.',
-    firstName: 'First name', lastName: 'Last name', email: 'Email', phone: 'Phone', need: 'Need', submitLead: 'Send details',
-    leadThanks: 'Thanks. Your details were sent and an advisor will contact you soon.', placeholder: 'Write your question...', send: 'Send',
-    error: 'I could not send the message. Please try again or contact Cervantes Real Estate directly.',
-  },
-  fr: {
-    title: 'Olivia AI', status: 'Assistante Cervantes Immobilier', online: 'En ligne', teaser: 'Vous cherchez un bien ?', open: 'Ouvrir le chat', close: 'Fermer le chat',
-    welcome: 'Bonjour, je suis Olivia AI. Comment puis-je vous aider dans votre recherche immobiliere ?',
-    leadIntro: "Laissez vos coordonnees pour qu'un conseiller Cervantes Bienes Raices puisse vous contacter.",
-    firstName: 'Prenom', lastName: 'Nom', email: 'Email', phone: 'Telephone', need: 'Votre besoin', submitLead: 'Envoyer',
-    leadThanks: 'Merci. Vos coordonnees ont ete envoyees et un conseiller vous contactera rapidement.', placeholder: 'Ecrivez votre question...', send: 'Envoyer',
-    error: "Je n'ai pas pu envoyer le message. Reessayez ou contactez directement Cervantes Bienes Raices.",
-  },
-  it: {
-    title: 'Olivia AI', status: 'Assistente Cervantes Immobiliare', online: 'Online', teaser: 'Cerchi una proprieta?', open: 'Apri chat', close: 'Chiudi chat',
-    welcome: 'Ciao, sono Olivia AI. Come posso aiutarti nella tua ricerca immobiliare?',
-    leadIntro: 'Lascia i tuoi dati cosi un consulente Cervantes Bienes Raices potra contattarti.',
-    firstName: 'Nome', lastName: 'Cognome', email: 'Email', phone: 'Telefono', need: 'Esigenza', submitLead: 'Invia dati',
-    leadThanks: 'Grazie. I tuoi dati sono stati inviati e un consulente ti contattera presto.', placeholder: 'Scrivi la tua domanda...', send: 'Invia',
-    error: 'Non ho potuto inviare il messaggio. Riprova o contatta direttamente Cervantes Bienes Raices.',
-  },
-  de: {
-    title: 'Olivia AI', status: 'Cervantes Immobilien Assistentin', online: 'Online', teaser: 'Immobilie gesucht?', open: 'Chat offnen', close: 'Chat schliessen',
-    welcome: 'Hallo, ich bin Olivia AI. Wie kann ich Ihnen bei Ihrer Immobiliensuche helfen?',
-    leadIntro: 'Hinterlassen Sie Ihre Kontaktdaten, damit ein Berater von Cervantes Bienes Raices Sie kontaktieren kann.',
-    firstName: 'Vorname', lastName: 'Name', email: 'E-Mail', phone: 'Telefon', need: 'Bedarf', submitLead: 'Daten senden',
-    leadThanks: 'Danke. Ihre Daten wurden gesendet und ein Berater wird Sie zeitnah kontaktieren.', placeholder: 'Schreiben Sie Ihre Frage...', send: 'Senden',
-    error: 'Ich konnte die Nachricht nicht senden. Bitte versuchen Sie es erneut oder kontaktieren Sie Cervantes Bienes Raices direkt.',
-  },
-  ru: {
-    title: 'Olivia AI', status: 'Помощник Cervantes Недвижимость', online: 'В сети', teaser: 'Ищете недвижимость?', open: 'Открыть чат', close: 'Закрыть чат',
-    welcome: 'Здравствуйте, я Olivia AI. Чем я могу помочь вам в поиске недвижимости?',
-    leadIntro: 'Оставьте свои контактные данные, чтобы консультант Cervantes Недвижимость мог связаться с вами.',
-    firstName: 'Имя', lastName: 'Фамилия', email: 'Электронная почта', phone: 'Телефон', need: 'Потребность', submitLead: 'Отправить данные',
-    leadThanks: 'Спасибо. Ваши данные отправлены, и консультант скоро свяжется с вами.', placeholder: 'Напишите ваш вопрос...', send: 'Отправить',
-    error: 'Не удалось отправить сообщение. Попробуйте еще раз или свяжитесь с Cervantes Недвижимость напрямую.',
-  },
-}
-
-type Language = keyof typeof COPY
-type ChatMessage = { role: 'assistant' | 'user'; content: string }
-
-function getLanguage(pathname: string | null): Language {
-  const firstSegment = pathname?.split('/').filter(Boolean)[0]
-  if (firstSegment === 'en' || firstSegment === 'fr' || firstSegment === 'it' || firstSegment === 'de' || firstSegment === 'ru') return firstSegment
-  return 'es'
-}
-
-function detectMessageLanguage(message: string, fallbackLanguage: Language): Language {
-  const value = message.toLowerCase()
-  if (/\b(hola|gracias|quiero|busco|propiedad|casa|departamento|renta|venta|comprar|vender|polanco|condesa|roma|inmobiliaria)\b/.test(value)) return 'es'
-  if (/\b(bonjour|merci|cherche|bien|maison|appartement|location|vente|acheter|vendre|immobilier|polanco|condesa|roma)\b/.test(value)) return 'fr'
-  if (/\b(hello|thanks|looking|property|house|apartment|rent|sale|buy|sell|real estate|polanco|condesa|roma)\b/.test(value)) return 'en'
-  if (/\b(ciao|grazie|cerco|proprieta|casa|appartamento|affitto|vendita|comprare|vendere|immobiliare|polanco|condesa|roma)\b/.test(value)) return 'it'
-  if (/\b(hallo|danke|suche|immobilie|haus|wohnung|miete|verkauf|kaufen|verkaufen|polanco|condesa|roma)\b/.test(value)) return 'de'
-  if (/[а-яё]/i.test(value)) return 'ru'
-  return fallbackLanguage
+// Adapted from the link-aware MessageBubble in SuitesMine Bot's O7Widget.
+function MessageBubble({ role, content }: Message) {
+  return <div className={`${styles.bubble} ${role === 'user' ? styles.outgoing : ''}`}>
+    {content.split(/(https?:\/\/[^\s]+)/g).map((part, i) =>
+      /^https?:\/\//.test(part)
+        ? <a key={i} href={part} target="_blank" rel="noopener noreferrer">{part}</a>
+        : part
+    )}
+  </div>
 }
 
 export default function OliviaChat() {
-  useOliviaFloatingTheme()
-  const pathname = usePathname()
-  const language = getLanguage(pathname)
-  const copy = COPY[language]
-  const [isOpen, setIsOpen] = useState(false)
-  const [input, setInput] = useState('')
-  const [isLoading, setIsLoading] = useState(false)
-  const [leadSent, setLeadSent] = useState(false)
-  const [lead, setLead] = useState({ firstName: '', lastName: '', email: '', phone: '', need: '' })
-  const [visitorId, setVisitorId] = useState('')
-  const [messages, setMessages] = useState<ChatMessage[]>(
-    OFFLINE ? [{ role: 'assistant', content: 'Offline' }] : [{ role: 'assistant', content: copy.welcome }]
-  )
+  const [language, setLanguage] = useState<Language>('es')
+  const [open, setOpen] = useState(false)
+  const [draft, setDraft] = useState('')
+  const [consent, setConsent] = useState('')
+  const [messages, setMessages] = useState<Message[]>([])
+  const [busy, setBusy] = useState(false)
+  const [started, setStarted] = useState(false)
+  const [manual, setManual] = useState(false)
+  const [error, setError] = useState(false)
+  const [advisorRequest, setAdvisorRequest] = useState<string | null>(null)
+  const [deliveredLead, setDeliveredLead] = useState<Lead | null>(null)
+  const [session] = useState(createWidgetSession)
+  const locked = useRef(false)
+  const received = useRef(new Set<string | number>())
+  const launcher = useRef<HTMLButtonElement>(null)
+  const closeButton = useRef<HTMLButtonElement>(null)
+  const input = useRef<HTMLInputElement>(null)
+  const log = useRef<HTMLDivElement>(null)
+  const copy = oliviaCopy[language]
 
   useEffect(() => {
-    if (OFFLINE) return
-    setMessages((prev) => {
-      if (prev.length !== 1 || prev[0]?.role !== 'assistant') return prev
-      return [{ role: 'assistant', content: copy.welcome }]
-    })
-  }, [copy.welcome])
+    const locale = window.location.pathname.split('/')[1]
+    if (Object.hasOwn(oliviaCopy, locale)) setLanguage(locale as Language)
+    try { setConsent(localStorage.getItem(consentKey) || '') } catch { /* Session-only consent. */ }
+  }, [])
 
-  const transcript = useMemo(() => messages.map((message) => `${message.role}: ${message.content}`).join('\n'), [messages])
+  function close() {
+    setOpen(false)
+    launcher.current?.focus({ preventScroll: true })
+  }
 
-  const handleLeadSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    if (OFFLINE) return
-    if (!lead.firstName.trim() || !lead.lastName.trim() || !lead.email.trim() || !lead.phone.trim() || isLoading) return
-    setIsLoading(true)
-    const conversationVisitorId = typeof crypto !== 'undefined' && 'randomUUID' in crypto
-      ? crypto.randomUUID()
-      : `${Date.now()}-${Math.random().toString(36).slice(2)}`
-    setVisitorId(conversationVisitorId)
+  useEffect(() => {
+    if (!open) return
+    closeButton.current?.focus({ preventScroll: true })
+    function onKey(event: KeyboardEvent) {
+      if (event.key === 'Escape') close()
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [open])
+
+  useEffect(() => {
+    if (open && log.current) log.current.scrollTop = log.current.scrollHeight
+  }, [open, messages, busy, advisorRequest, manual, error])
+
+  useEffect(() => {
+    if (!open || !consent || !started) return
+    let active = true
+    let timer: number
+    async function poll() {
+      try {
+        const data = await session.conversation()
+        if (!active) return
+        const incoming = (data.messages || []).filter(message => {
+          if (message.role !== 'operator' || !message.content || received.current.has(message.id)) return false
+          received.current.add(message.id)
+          return true
+        })
+        if (incoming.length) setMessages(previous => [...previous, ...incoming.map(({ content }) => ({ role: 'operator' as const, content }))])
+      } catch { /* Keep the conversation open while the inbox reconnects. */ }
+      if (active) timer = window.setTimeout(poll, 4000)
+    }
+    void poll()
+    return () => { active = false; window.clearTimeout(timer) }
+  }, [open, consent, started, session])
+
+  function changeConsent(accepted: boolean) {
+    const at = accepted ? new Date().toISOString() : ''
+    setConsent(at)
     try {
-      const response = await fetch(LEAD_ENDPOINT, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          firstName: lead.firstName.trim(), lastName: lead.lastName.trim(), email: lead.email.trim(), phone: lead.phone.trim(),
-          need: lead.need.trim(),
-          source: 'Chat Olivia AI Cervantes Bienes Raices', language, siteCode: SITE_CODE,
-          message: `Lead Chat Olivia AI Cervantes Bienes Raices (${language}, ${SITE_CODE})\nNeed: ${lead.need.trim() || '-'}\n\n${transcript}`,
-        }),
-      })
-      if (!response.ok) throw new Error('Lead delivery failed')
-      await fetch(CHANNEL_ENDPOINT, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          clientCode: SITE_CODE,
-          visitorId: conversationVisitorId,
-          content: `Lead: ${lead.firstName.trim()} ${lead.lastName.trim()} · ${lead.email.trim()} · ${lead.phone.trim()}${lead.need.trim() ? ` · ${lead.need.trim()}` : ''}`,
-          visitorName: `${lead.firstName.trim()} ${lead.lastName.trim()}`,
-          email: lead.email.trim(),
-          phone: lead.phone.trim(),
-          source: 'website',
-          language,
-          metadata: { page: window.location.href, type: 'lead', need: lead.need.trim() },
-        }),
-      })
-      setLeadSent(true)
-      setMessages((prev) => [...prev, { role: 'assistant', content: copy.leadThanks }])
+      if (at) localStorage.setItem(consentKey, at)
+      else localStorage.removeItem(consentKey)
+    } catch { /* The current visit still works without storage. */ }
+  }
+
+  async function send(event: FormEvent) {
+    event.preventDefault()
+    const message = draft.trim()
+    if (!message || !consent || locked.current) return
+    locked.current = true
+    setBusy(true)
+    setError(false)
+    const metadata = {
+      language, dataConsent: true, dataConsentAt: consent, lead: deliveredLead || undefined,
+      pageUrl: location.origin + location.pathname, pageTitle: document.title,
+    }
+    let stored = false
+    try {
+      const entry = await session.visitor({ content: message, source: 'website', language, metadata })
+      stored = true
+      setStarted(true)
+      setDraft('')
+      setMessages(previous => [...previous, { role: 'user', content: message }])
+      const isManual = entry.conversation?.status === 'manual'
+      setManual(isManual)
+      if (isManual) return
+      const history = messages.slice(-12).map(({ role, content }) => ({ role: role === 'operator' ? 'assistant' : role, content }))
+      const data = await session.chat({ message, language, history, metadata })
+      if (!data.reply?.trim()) throw new Error('Empty reply')
+      const content = data.reply
+      setMessages(previous => [...previous, { role: 'assistant', content }])
+      if (data.leadForm || data.action === 'show_lead_form') setAdvisorRequest(data.leadForm?.initialDetails || message)
+      await session.assistant({ content, model: data.model || data.mode }).catch(() => {})
     } catch {
-      setMessages((prev) => [...prev, { role: 'assistant', content: copy.error }])
+      setError(true)
+      if (!stored) input.current?.focus()
     } finally {
-      setIsLoading(false)
+      locked.current = false
+      setBusy(false)
     }
   }
 
-  const handleSend = async () => {
-    if (OFFLINE) return
-    const message = input.trim()
-    if (!message || isLoading || !visitorId) return
-    const messageLanguage = detectMessageLanguage(message, language)
-    setInput('')
-    setMessages((prev) => [...prev, { role: 'user', content: message }])
-    setIsLoading(true)
-    try {
-      const stored = await fetch(CHANNEL_ENDPOINT, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          clientCode: SITE_CODE,
-          visitorId,
-          content: message,
-          visitorName: `${lead.firstName.trim()} ${lead.lastName.trim()}`,
-          email: lead.email.trim(),
-          phone: lead.phone.trim(),
-          source: 'website',
-          language: messageLanguage,
-          metadata: {
-            page: window.location.href,
-            pageTitle: document.title,
-            lead: {
-              firstName: lead.firstName.trim(),
-              lastName: lead.lastName.trim(),
-              email: lead.email.trim(),
-              phone: lead.phone.trim(),
-              need: lead.need.trim(),
-            },
-          },
-        }),
-      })
-      if (!stored.ok) throw new Error('Channel Manager delivery failed')
-      const response = await fetch(CHAT_ENDPOINT, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          message,
-          language: messageLanguage,
-          clientCode: SITE_CODE,
-          visitorId,
-          metadata: {
-            page: window.location.href,
-            pageTitle: document.title,
-            lead: {
-              firstName: lead.firstName.trim(),
-              lastName: lead.lastName.trim(),
-              email: lead.email.trim(),
-              phone: lead.phone.trim(),
-              need: lead.need.trim(),
-            },
-          },
-        }),
-      })
-      const data = await response.json()
-      const reply = data.reply || copy.error
-      setMessages((prev) => [...prev, { role: 'assistant', content: reply }])
-      await fetch(CHANNEL_ENDPOINT, {
-        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ clientCode: SITE_CODE, visitorId, content: reply, model: data.mode || 'olivia-v2' }),
-      })
-    } catch {
-      setMessages((prev) => [...prev, { role: 'assistant', content: copy.error }])
-    } finally {
-      setIsLoading(false)
-    }
+  function recordCallback(lead: Lead) {
+    setDeliveredLead(lead)
+    setAdvisorRequest(null)
+    setMessages(previous => [...previous, { role: 'assistant', content: copy.lead.thanks }])
+    const visitorName = [lead.firstName, lead.lastName].join(' ')
+    void session.visitor({
+      content: [visitorName, lead.email, lead.phone, lead.need].filter(Boolean).join(' · '),
+      visitorName, email: lead.email, phone: lead.phone, language, source: 'website',
+      metadata: { type: 'lead', lead, dataConsent: true, dataConsentAt: consent, pageUrl: location.origin + location.pathname },
+    }).catch(() => { /* The callback was already delivered; subsequent messages also include its details. */ })
+  }
+
+  function advisorHref() {
+    const propertyId = window.location.pathname.match(/^\/(?:[a-z]{2}\/)?property\/([^/]+)\/?$/)?.[1]
+    const title = document.querySelector('main h1')?.textContent
+    if (!propertyId || !title) return '/contact#contact-form'
+    return '/contact?' + new URLSearchParams({ propertyId, property: title, sourcePath: window.location.pathname }) + '#contact-form'
   }
 
   return (
-    <div className="sofia-cervantes-chat">
-      {isOpen && (
-        <section className="sofia-cervantes-panel" aria-label={copy.status}>
-          <header className="sofia-cervantes-header">
-            <div><p className="sofia-cervantes-title">{copy.title}</p><p className="sofia-cervantes-status">{OFFLINE ? 'Offline' : `${copy.status} · ${copy.online}`}</p></div>
-            <button type="button" className="sofia-cervantes-close" onClick={() => setIsOpen(false)} aria-label={copy.close}>x</button>
-          </header>
-          <div className="sofia-cervantes-messages">
-            {messages.map((message, index) => <div key={`${message.role}-${index}`} className={`sofia-cervantes-message ${message.role}`}>{message.content}</div>)}
-            {isLoading && <div className="sofia-cervantes-message assistant">...</div>}
+    <div className={styles.widget}>
+      <section hidden={!open} id="olivia-conversation" className={styles.panel} role="dialog" aria-labelledby="olivia-name">
+        <header className={styles.header}>
+          <span className={styles.emblem} aria-hidden="true"><LuSparkles /></span>
+          <div>
+            <h2 id="olivia-name">{copy.name}</h2>
+            <p>Cervantes Bienes Raíces</p>
           </div>
-          <div className="sofia-cervantes-composer">
-            <input value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') handleSend() }} disabled={OFFLINE || isLoading} placeholder={OFFLINE ? 'Offline' : copy.placeholder} />
-            <button type="button" onClick={handleSend} disabled={OFFLINE || isLoading} aria-label={copy.send}>{'>'}</button>
+          <button ref={closeButton} type="button" className={styles.close} aria-label={copy.close} onClick={close}><LuX /></button>
+        </header>
+
+        <div ref={log} className={styles.thread}>
+          <div role="log" aria-live="polite" aria-relevant="additions" className={styles.messages}>
+            <MessageBubble role="assistant" content={copy.welcome} />
+            {messages.map((message, index) => <MessageBubble key={index} {...message} />)}
           </div>
-        </section>
-      )}
-      <div className="sofia-cervantes-closed">
-        {!isOpen && <button type="button" className="sofia-cervantes-teaser" onClick={() => setIsOpen(true)}><span className="sofia-cervantes-avatar">O</span><span>{OFFLINE ? 'Offline' : copy.teaser}</span></button>}
-        <button type="button" className="sofia-cervantes-toggle" onClick={() => setIsOpen((value) => !value)} aria-label={isOpen ? copy.close : copy.open}>{isOpen ? 'x' : copy.title}</button>
-      </div>
+          {!messages.length && (
+            <div className={styles.topics}>
+              {copy.topics.map((topic, index) => (
+                <button key={topic} type="button" onClick={() => { setDraft(copy.prompts[index]); input.current?.focus() }}>{topic}</button>
+              ))}
+            </div>
+          )}
+          {busy && <p className={styles.status} role="status">{copy.typing}</p>}
+          {manual && <p className={styles.status} role="status">{copy.manual}</p>}
+          {error && <p className={styles.status} role="alert">{copy.error}</p>}
+          {advisorRequest !== null && !deliveredLead && (
+            <CallbackForm language={language} consent={Boolean(consent)} details={advisorRequest}
+              transcript={messages.map(m => m.role + ': ' + m.content).join('\n')}
+              contactHref={advisorHref()} onDelivered={recordCallback} />
+          )}
+          {error && <a className={styles.advisor} href={advisorHref()}>{copy.advisor}</a>}
+        </div>
+
+        <form className={styles.footer} onSubmit={send}>
+          <div className={styles.consent}>
+            <input id="olivia-consent" type="checkbox" checked={Boolean(consent)} onChange={event => changeConsent(event.target.checked)} aria-labelledby="olivia-policy-label" />
+            <span id="olivia-policy-label"><label htmlFor="olivia-consent">{copy.consent}</label>{' '}<a href={copy.privacy} target="_blank" rel="noopener noreferrer">{copy.notice}</a></span>
+          </div>
+          <div className={styles.composer}>
+            <input ref={input} aria-label={copy.input} placeholder={copy.input} value={draft} readOnly={busy} onChange={event => setDraft(event.target.value)} />
+            <button type="submit" aria-label={copy.send} disabled={!consent || !draft.trim() || busy}><LuArrowUp /></button>
+          </div>
+        </form>
+      </section>
+      <button ref={launcher} type="button" className={styles.launcher} aria-expanded={open} aria-controls="olivia-conversation" aria-label={open ? copy.close : copy.open} onClick={() => open ? close() : setOpen(true)}>
+        {open ? <LuChevronDown /> : <LuMessageCircle />} <span>{copy.name}</span>
+      </button>
     </div>
   )
 }

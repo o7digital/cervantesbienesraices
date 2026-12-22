@@ -1,6 +1,7 @@
 ---
 import AstroLayout from "../../layouts/AstroLayout.astro";
 import HeaderFive from "@/layouts/headers/HeaderFive";
+import OliviaChat from "@/components/chat/OliviaChat";
 import ImageGallery from "@/components/common/ImageGallery";
 import Page, { fetchProperty, propertyMetadata } from "../../app/property/[id]/page";
 import { getSeo, metadataToSeo, SITE_URL } from "@/data/seo";
@@ -31,6 +32,7 @@ const seo = metadataToSeo(metadata, {
           client:load
         />
       </Page>
+      {!Astro.locals.cms?.editing && <OliviaChat client:load />}
     </div>
   ) : (
     <main class="container py-5">
